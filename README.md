@@ -14,11 +14,11 @@ Verification requires confirmation with probability at most $1/3$ under $P=Q$ ag
 
 Put $k_j=\max(R,m_j)$. Equations (6)–(7) use **one** nonnegative measure on positive reals across all stages, of mass at most one and support size at most $s-1$ (no support restriction for infinity).
 
-$$
+```math
 \mathcal I_s=\inf_\mu\sum_{j=1}^R
-\min\left\{\varepsilon^2,
-\frac{\varepsilon^4 k_j^2}{n^2\left(k_j/n+\int k_j u e^{-k_j u}\,d\mu(u)\right)}\right\}.
-$$
+\min\left\lbrace \varepsilon^2,
+\frac{\varepsilon^4 k_j^2}{n^2\left(k_j/n+\int k_j u e^{-k_j u}\,d\mu(u)\right)}\right\rbrace.
+```
 
 - At $\mathcal I_s\le 10^{-16}$, even arbitrary interaction fails with both hypotheses capped at $s$ levels.
 - At $\mathcal I_s\ge 5\cdot 10^{15}$, a single verifier given only $R$ in advance works for all such alternatives against unrestricted equality nulls. It uses letter equality and arriving report lengths.
