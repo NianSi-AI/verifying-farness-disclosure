@@ -1,0 +1,228 @@
+\section{Reading the boundary}\label{sec:conseq}
+
+We first derive several consequences of \cref{thm:U}.
+Write $X\lesssim Y$ for $X\le cY$ with an absolute constant $c$, and $X\asymp Y$ for inequalities in both directions.
+All objective comparisons in this section concern the numerical score, independently of the statistical proof.
+
+\begin{lemma}[Scale comparison]\label{lem:scale}
+For $k>0$, $\qmu(k)$ is nondecreasing and
+\begin{equation}\label{eq:sand}
+ \tfrac12\bmu(k)\le\qmu(k)\le\gmu(k).
+\end{equation}
+The cap $\eps^2$ is inactive at $k<n$.
+If $\mu^{[a]}$ is the image of $\mu$ under $u\mapsto u/a$, where $a\ge1$, then
+$q_{\mu^{[a]}}(ak)\le a^2\qmu(k)$.
+Consequently rounding all $\sk_j$ down by factors in $[1,a]$ decreases the optimized score by a factor at most $a^2$.
+\end{lemma}
+\begin{proof}
+The ratio $D_\mu(k)/k=1/n+\int u e^{-ku}\,d\mu(u)$ is nonincreasing.
+The bounds follow from $k/n\le D_\mu(k)\le k/n+1$.
+The dilation preserves the integral and increases the baseline.
+Apply the same dilation to the witness at all rounded arguments before taking the infimum.
+\end{proof}
+
+\subsection{The unrestricted formula and a sharp bound on the number of levels}
+
+For $R>0$ group the $\sk_j$ in bins $[K,2K)$, $K=2^l R$, $l\ge0$.
+Let $a_K$ be the multiplicity of a bin and $B_K=a_K\bmu(K)$.
+
+\begin{corollary}[Aggregation]\label{cor:root}
+For unrestricted distributions,
+\begin{equation}\label{eq:root}
+ \scI_\infty\asymp
+ \left(\sum_{K<n}\sqrt{B_K}\right)^2+\sum_{K\ge n}B_K .
+\end{equation}
+One plus the number of occupied bins below $n$ is a sufficient cap for the same comparison.
+\end{corollary}
+\begin{proof}
+Round down using \cref{lem:scale}.
+For dense bins $K\ge n$ the two sides of \eqref{eq:sand} agree to a factor two.
+On sparse bins,
+\[
+ \sum_{K<n} K/n<2,\qquad
+ \sum_{K}\phi(Ku)\le C
+\]
+uniformly in $u>0$, by the geometric tail below one and exponential decay above one.
+Thus $\sum_{K<n}D_\mu(K)\le2+C$.
+Cauchy--Schwarz gives the lower bound on $\sum_{K<n} B_K/D_\mu(K)$.
+Conversely, if there is any sparse bin, place mass proportional to $\sqrt{B_K}$ at $1/K$ for each occupied sparse bin, with total mass one.
+Since $\phi(1)=e^{-1}$, this gives the reverse bound.
+\end{proof}
+
+For example, suppose the only occupied bins are $L$ sparse bins with $B_K\asymp b$ each.
+Optimizing a separate measure for each bin would give a sum of order $Lb$.
+One shared measure gives order $L^2 b$ by \eqref{eq:root}.
+
+\begin{corollary}[Necessary levels]\label{cor:many}
+There are schedules for which the problem is feasible with a cap $c\log n$ on the alternative, but infeasible without a cap.
+At the level of rates, the worst-case number of levels needed by the lower bound has order $\log n$.
+There are also schedules on which unrestricted verification succeeds while every predetermined single checkpoint has vanishing unrestricted score, even with all its remaining trusted samples available for evaluation.
+\end{corollary}
+\begin{proof}
+Fix $\eps=1/4$, $\alpha=7/10$, $\beta=4/5$ and
+$L=\lfloor(\beta-\alpha)\log_2 n\rfloor$.
+For $0\le i<L$, provide the first $K_i=2^i\lfloor n^\alpha\rfloor$ private pairs cumulatively, then release
+\[
+ a_i=\left\lfloor\frac{\rho^2 n^2}{L^2 K_i^2}\right\rfloor
+\]
+trusted pairs before the next history arrives.
+For fixed $\rho>0$ these sizes diverge uniformly and $R=\sum_i a_i=o(K_0)$, so the effective lengths are $K_i$.
+Assigning weights $1/L$ to $1/K_i$ gives $\scI_\infty=O(\rho^2)$.
+Choose $\rho$ sufficiently small for infeasibility.
+
+Consider any measure with at most $s-1$ atoms.
+Remove every index $i$ with $|\log_2(K_i u)|<d$ for some atom $u$, where $d$ is a positive integer.
+If $(2d+1)s\le L/2$, at least $L/2$ indices remain.
+The sum of their denominators is $O(2^{-d}+K_{L-1}/n)$ by the same geometric tail estimate, using the mass bound.
+Cauchy--Schwarz on those indices gives
+\[
+ \scI_s\gtrsim \frac{\rho^2}{2^{-d}+K_{L-1}/n}.
+\]
+Choose $d$ large after fixing $\rho$, then $c>0$ small enough that $(2d+1)c\log n\le L/2$ for all large $n$.
+This proves the first assertion.
+\Cref{cor:root} supplies the upper bound on the required number.
+
+For the other direction take $\rho=\sqrt{\log\log n}$.
+The same floor estimates hold.
+Using Cauchy--Schwarz on all indices gives $\scI_\infty\gtrsim\rho^2$.
+Yet $\sum_{j\ge i}a_j\asymp a_i$, so the largest score obtained by training at one checkpoint and evaluating on its entire remaining suffix is $O(\rho^2/L^2)$.
+The trusted-only score also vanishes since $R=O(\rho^2 n^{3/5}/L^2)$.
+This argument compares the joint procedure with a predetermined single checkpoint.
+\end{proof}
+
+\subsection{A finite number of checkpoints}
+
+Take $L$ successive blocks of positive trusted lengths $a_i$ and constant cumulative private lengths $m_i$ within blocks, using block indices from now on.
+Write
+\begin{align*}
+ T_i&=\sum_{j\ge i}a_j,\qquad M_i=\max(R,m_i),&
+ B_i&=T_i\bmu(M_i),\qquad G_i=T_i\gmu(M_i),\\
+ D_{ij}&=\frac{\eps^4 T_i M_i M_j}{n^2\ell(B_j)}
+ \quad (i<j). &&
+\end{align*}
+Here $D_{ij}$ denotes a number for two checkpoints, distinct from the denominator $D_\mu$.
+A chain of length $s$ consists of $i_1<\cdots<i_s$.
+Its score is the minimum of the $G_{i_j}$ and the adjacent $D_{i_j i_{j+1}}$.
+For $s=1$ only the $G$ term occurs.
+Put
+\begin{equation}\label{eq:chain}
+ \Phi_s=\max\left\{\max_i B_i,\ 
+          \max_{\text{chains of length }s}\text{chain score}\right\},
+\end{equation}
+with the second maximum zero in the absence of such a chain.
+
+\begin{proposition}[Separated scales]\label{prop:chain}
+For fixed $L$, $\Phi_s$ is a boundary score.
+The large cutoff can be absolute, and the small cutoff may depend on $L$.
+In particular $L+1$ levels always suffice for the unrestricted rate at fixed $L$.
+\end{proposition}
+\begin{proof}
+Suppose a measure has objective at most $C\ge1$.
+Monotonicity gives $T_i q_\mu(M_i)\le C$, so $B_i\le2C$.
+At any checkpoint with $G_i>4C$ we have $M_i<n$ and $M_i/n=B_i/G_i$.
+Thus $\int\phi(M_i u)\,d\mu(u)\ge B_i/(2C)$.
+For finite $s$ some atom must lie in
+\begin{equation}\label{eq:chainwindow}
+ \left[\frac{B_i}{2 C M_i},\ \frac{2\log(4C/B_i)}{M_i}\right]
+\end{equation}
+by $\phi(x)\le\min(x,e^{-x/2})$.
+If $D_{ij}>4 C(1+\log(4C))$, the interval of $i$ lies strictly to the right of that of $j$.
+A chain of length $s$ with all these inequalities forces $s$ distinct atoms, contrary to the cap.
+Hence $\Phi_s>4 C(1+\log(4C))$ implies $\scI_s\ge C$.
+
+Conversely let $0<\xi<1/100$ and $\Phi_s\le\xi^4$.
+For each $i$ with $G_i>\xi$, $M_i<n$.
+Associate the nonempty interval
+\[
+ \left[\frac{B_i}{\xi M_i},\ \frac{\ell(B_i)}{4M_i}\right].
+\]
+For $i<j$, disjoint intervals can only have $i$ to the right of $j$, since $B_j/\xi\le\xi^3$ and $M_i\le M_j$.
+Disjointness then implies $D_{ij}>\xi/4$.
+No $s$ of these intervals are pairwise disjoint.
+Choose the smallest remaining right endpoint and delete every interval containing it, iterating until none remain.
+The intervals providing the chosen endpoints are pairwise disjoint.
+At most $s-1$ points therefore meet all intervals.
+
+Give each chosen point mass $1/L$.
+For each covered $i$ with corresponding point $u$, if $M_i u\le1$ then $B_i/\phi(M_i u)\le e\xi$.
+Otherwise $B_i/\phi(M_i u)\le e^{1/4}B_i^{3/4}$.
+So $T_iq_\mu(M_i)\le3L\xi$ there.
+It is at most $\xi$ on every other index.
+Thus $\scI_s\le3L^2\xi$.
+Choosing $\xi$ small enough as a function of $L$ proves the claim.
+\end{proof}
+
+\prose{Every fixed number of checkpoints}
+For $L\ge1$, let $\Delta=1/(12L)$, $\alpha_0=2/3-\Delta/3$ and fix $\eps=1/4$.
+Index blocks by $0\le i<L$, with
+\[
+ T_i=\lfloor n^{\alpha_0-4i\Delta}\rfloor,\qquad
+ m_0=0,\qquad m_i=\lfloor n^{\alpha_0+2i\Delta}\rfloor\ (i>0).
+\]
+Take $T_L=0$ and $a_i=T_i-T_{i+1}$.
+Every $B_i\asymp n^{-\Delta}$, every $G_i\gtrsim n^{1/6}$ and all adjacent $D_{i,i+1}\asymp n^\Delta/\log n$ for fixed $L$.
+Consequently $L$ levels permit verification but $L+1$ can defeat it.
+For $L=3$ delaying the middle private arrival until the last one preserves the total budgets and removes one effective checkpoint.
+With a three-level promise this delay changes feasibility.
+
+\begin{proof}[Proof of \cref{thm:archive,thm:levels}]
+When $R=0$ all scores vanish.
+Otherwise use the two checkpoints $(R,R)$ and $(\max(R,m),t)$ in $(M,T)$ notation.
+If $h=0$ the first is redundant and if $t=0$ the second can be dropped.
+Indeed, a redundant first point with the same suffix cannot increase a large chain score in the sparse range, since its adjacent $D$ is at most the later $B$.
+In the dense range the later $G$ already equals that $B$.
+
+The largest ordinary score is $\max\{R\bmu(R),t\bmu(m)\}$.
+For $R\le n/\eps^2$ the first term equals $A$.
+Beyond this range it is $R\eps^2$, whereas $A=(R\eps^2)^2/n$.
+The two quantities give identical small-score implications and equivalent large-score implications, since $n\ge2$.
+The analogous observation for $R\gmu(R)$ gives $F_1$.
+For $s=2$ and $R<m<n$ the chain term is $\min(G,H/\ell(B))$, since $H\le R\gmu(R)$.
+For $m\le R$ the extra term is dominated by the trusted score, using $H\le A$ when $R<n$ and $G\le R\gmu(R)$ otherwise.
+For $m\ge n$ we have $G=B$.
+This gives \eqref{eq:levels}, including $B=0$, by \cref{prop:chain}.
+We verify the explicit constants.
+
+\prose{Small scores}
+For $s\ge3$ put half of the unit mass at each of $1/R$ and $1/\max(R,m)$, merging equal sites.
+At its own scale this gives $q_\mu(k)\le2e\bmu(k)$.
+Consequently
+\begin{equation}\label{eq:twomasks}
+ \scI_s\le4e F .
+\end{equation}
+For $s=1$ the empty measure gives $\scI_1\le2F_1$.
+Both bounds suffice by \cref{thm:U}.
+In fact the two effective scales imply $\scI_3=\scI_\infty$ by the support argument in \cref{app:design}.
+
+Take $f=F_2\le10^{-18}$.
+A unit atom at $1/R$ gives $\scI_2\le(e+1)f$ if $m\le R$, $t=0$, $m\ge n$ or $G\le f$.
+Otherwise $R<m<n$, $0<B\le f$ and $H/\ell(B)\le f$.
+One atom must serve both scales.
+Moving it above $1/m$ helps the archive as long as $Ru\le1$, but costs a factor $e^{mu}/(mu)$ at the later scale.
+The small multiplier $B$ lets us absorb this cost up to a logarithmic displacement.
+Put a unit atom at $u=\min(1/R,\ell(B)/(16m))$.
+Then $Ru\le1$ and $1\le mu\le\ell(B)/16$.
+This gives
+\[
+ hq_\mu(R)\le\frac{eA}{Ru}\le 16 e f,\qquad
+ tq_\mu(m)\le B\,e^{mu}/(mu)\le e^{1/16} B^{15/16}.
+\]
+The sum is below $5.8\cdot10^{-17}$, as required.
+
+\prose{Large scores}
+Take $C=5\cdot10^{15}$.
+By the window argument in \cref{prop:chain}, $\scI_s<C$ implies $\Phi_s\le4C(1+\log(4C))<10^{18}$.
+Thus if $F_s\ge10^{18}$ we can apply \cref{thm:U}, except possibly for the saturated trusted term where $R\eps^2>n$ and $(R\eps^2)^2/n\ge10^{18}$.
+In this case use the regular trusted score already present in the procedure of \cref{sec:upper}.
+At $K=R$, $a=1$ and $B_0=n/k\le5\eps^2$, \eqref{eq:mean} gives $\bar L\ge\eps^2$.
+By \eqref{eq:AS1}, except with probability $2000/(R\bar L)<2\cdot10^{-6}$ we have $L\ge\bar L/2$ and $U\le192\bar L$.
+Comparing with $1/384$ gives $g^\star\ge\bar L/1536$.
+There are at least $R/2$ trusted evaluations and $R\eps^2\ge\sqrt{2\cdot10^{18}}$.
+Even allowing one unit for rounding and $10^4$ for pilot losses, the remaining gain is at least
+\[
+ R\eps^2/3072-1-10^4>4.50\cdot10^5 .
+\]
+By \eqref{eq:loss} the pilot budget fails with probability at most $180/10^4$.
+Applying \eqref{eq:reciprocal} at $10^5$ completes the power bound.
+This test uses at most one report in the archive experiment.
+\end{proof}

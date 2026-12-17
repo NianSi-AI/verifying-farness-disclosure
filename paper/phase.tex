@@ -1,0 +1,32 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=14.7cm,y=8.55cm,font=\small]
+\fill[seagreen!18] (.24,0) rectangle (.81,.54);
+\fill[marine!17] (.24,0) rectangle ({2/3},.4);
+\fill[orange!19] (.24,0) -- ({2/3},0) -- ({2/3},.2) -- (.6,.2) -- (.6,.4) -- (.24,.4) -- cycle;
+\fill[slate!10] (.24,0) rectangle (.5,.2);
+\draw[slate!80,thick] (.24,.2) -- (.5,.2) -- (.5,0);
+\draw[rust!80!black,thick] (.6,.2) -- ({2/3},.2);
+\draw[rust,very thick] (.6,.2) -- (.6,.4);
+\draw[marine,thick] (.24,.4) -- ({2/3},.4) -- ({2/3},0);
+\draw[ink,-{Stealth[length=4pt]}] (.24,0) -- (.835,0) node[right] {$\alpha$};
+\draw[ink,-{Stealth[length=4pt]}] (.24,0) -- (.24,.57) node[above] {$\sigma$};
+\foreach \xp/\lab in {.5/{1/2},.6/{3/5},.6666667/{2/3}}{
+ \draw[ink] (\xp,0) -- +(0,-.009) node[below] {$\lab$};}
+\foreach \yp/\lab in {.2/{1/5},.4/{2/5}}{
+ \draw[ink] (.24,\yp) -- +(-.005,0) node[left] {$\lab$};}
+\node[left] at (.24,0) {$0$};
+\node[slate,align=center] at (.37,.1) {Infeasible even\\at one level};
+\node[ink] at (.403,.308) {One level only};
+\node[marine,align=center,font=\small\bfseries] at (.6333,.30) {Up to\\two};
+\node[seagreen,font=\small\bfseries] at (.519,.469) {Unrestricted};
+\draw[rust,-{Stealth[length=3pt]}] (.488,.248) -- (.597,.248);
+\node[rust,anchor=east,font=\footnotesize] at (.488,.248) {logarithmic transition};
+\end{tikzpicture}
+\caption{Largest feasible class for fixed $\eps$ and $m\sim n^{4/5}$, with $h\sim n^\alpha$ and $t\sim n^\sigma$.
+The horizontal axis starts at $0.24$. The diagram shows interiors only.
+Ordinary testing or blind evaluation suffices above $\sigma=2/5$ or to the right of $\alpha=2/3$.
+In the blue rectangle even the two-level promise helps.
+Along the vertical red edge $\alpha=3/5$, $1/5<\sigma<2/5$, a factor $\sqrt{\log n}$ in the archive size matters.}
+\label{fig:phase}
+\end{figure}

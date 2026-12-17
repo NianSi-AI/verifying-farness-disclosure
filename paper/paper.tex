@@ -1,0 +1,47 @@
+\input{preamble}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Verifying Distributional Farness\\[3pt]as Data Become Public\par}
+\vspace{7pt}
+{\large\bfseries Haoyu Wang}\quad{\small Independent Researcher}\\[2pt]
+{\small\href{mailto:pkuwanghaoyu@pku.edu.cn}{\texttt{pkuwanghaoyu@pku.edu.cn}}}\\[4pt]
+{\small\color{slate}Preprint \quad\textperiodcentered\quad 17 December 2026
+\quad\textperiodcentered\quad
+\href{https://github.com/NianSi-AI/verifying-farness-disclosure}{Paper and Lean 4 repository}}
+\end{center}
+\begin{abstract}
+A prover claims that two unknown distributions on $n$ letters are far apart in total variation.
+The verifier releases labelled samples in stages.
+An honest prover acquires independent data over time.
+Under equality the verifier must resist a prover who can fabricate each new report after seeing earlier releases.
+We characterize verification up to universal constants for every deterministic schedule, allowing arbitrary interaction.
+The boundary optimizes over one measure shared by all stages. If the pooled law has at most $s$ positive probability levels, the measure has at most $s-1$ atoms.
+Several weak stages can together suffice. In the worst case $\Theta(\log n)$ levels are needed to recover the unrestricted rate.
+For a single archive, moving disclosure ahead of the report can cost a polynomial factor in samples.
+Two levels yield a logarithmic transition, while three attain the unrestricted rate.
+The verifier needs only the trusted sample size in advance.
+The converse changes the apparent type of a letter pair in future reports while preserving all commitments and the law of every trusted observation.
+\end{abstract}
+\input{problem}
+\input{main}
+\input{consequences}
+\input{related}
+\input{achievability}
+\input{converse}
+\input{scope}
+\appendix
+\input{optimization}
+\section*{Acknowledgments}
+\prose{AI assistance}
+AI agents contributed to the development of the staged model and its conjectured boundary
+(Sections~1--3), the construction and analysis of the verifier and the converse
+(Sections~5--6), the drafting of the manuscript, and the Lean~4 development described in Section~7.
+The author set the scope of the revision.
+OpenAI Codex checked the literature in Section~4, derived the conditional comparison in
+Section~4.2 and the examples on adaptive arrivals and class recovery in Sections~2 and~6,
+expanded and checked proofs in Sections~5--6, and revised the English throughout.
+It also used Python to check calculations and finite cases and Lean~4 to check the formal results.
+The author takes responsibility for all mathematical statements, proofs, references and code.
+\input{references}
+\end{document}

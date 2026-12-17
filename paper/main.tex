@@ -1,0 +1,130 @@
+\section{A characterization for any number of releases}\label{sec:main}
+
+\subsection{The schedule}
+
+The verifier initially holds the trusted pairs $Y_1,\ldots,Y_R$.
+Fix a deterministic sequence of nonnegative integers $m_1\le\cdots\le m_R$.
+Three features of the experiment play different roles.
+
+\prose{Data arrival}
+Before the mandatory release of $Y_j$, the honest prover has exactly the first $m_j$ pairs of an independent private sequence.
+It receives each increment only when due. A protocol cannot accelerate these arrivals.
+
+\prose{Interaction}
+Any number of messages may be exchanged between arrivals. Both parties retain the conversation, and a prover can commit to a message before each release.
+The commitment fixes what was said and carries no certificate of truth.
+The verifier may voluntarily reveal information about future trusted pairs.
+
+\prose{Direct reports}
+One protocol requests each new private string before releasing $Y_j$ and sends only the required disclosures.
+A dishonest prover then sees $Y_1,\ldots,Y_{j-1}$ when choosing the increment.
+\Cref{lem:causal} shows why studying this protocol suffices for the converse even when a general verifier volunteers information.
+
+Successive releases with no intervening arrival can be grouped into blocks, as in \cref{fig:timing}.
+The last block can stay hidden until a decision if no new private data arrive during the delay.
+\input{timing}
+
+The archive experiment is $(m_1,\ldots,m_R)=(0^h,m^t)$, where superscripts indicate repetition.
+If $t=0$, all private data would arrive after the last disclosure.
+Such data can be eliminated by a pointwise maximization proved below.
+If $R=0$, a dishonest prover can imitate a fixed separated alternative and the task is infeasible.
+The definitions below assign that case score zero.
+
+\subsection{The objective}
+
+For $R>0$ put $\sk_j=\max(R,m_j)$.
+The scale $R$ is always available by splitting the trusted data and ignoring the reports.
+Let $\scM_d$ be the set of nonnegative measures on $(0,\infty)$ of mass at most one supported on at most $d$ points.
+In particular $\scM_0=\{0\}$.
+For $d=\infty$ allow all nonnegative measures of mass at most one.
+With the convention $\infty-1=\infty$, set
+\begin{align}
+ \phi(x)&=x e^{-x},&
+ D_\mu(k)&=\frac{k}{n}+\int\phi(ku)\,d\mu(u),\label{eq:den}\\
+ \qmu(k)&=\min\left\{\eps^2,\frac{\eps^4 k^2}{n^2 D_\mu(k)}\right\},&
+ \scI_s&=\inf_{\mu\in\scM_{s-1}}\sum_{j=1}^R \qmu(\sk_j).
+ \label{eq:I}
+\end{align}
+
+\begin{theorem}[Main result, deterministic disclosure]\label{thm:U}
+For every $n,\eps,R$, every deterministic schedule and every $s\in\NN_{\ge1}\cup\{\infty\}$ the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item If $\scI_s\le10^{-16}$, verification is infeasible even with at most $s$ levels on both hypotheses.
+\item If $\scI_s\ge5\cdot10^{15}$, verification is feasible with at most $s$ levels on the alternative and unrestricted equality nulls.
+One verifier works for every such instance given $R$ alone.
+It needs only equality comparisons between letters and the lengths of reports as they arrive.
+\end{enumerate}
+\end{theorem}
+
+The cutoffs $10^{-16}$ and $5\cdot10^{15}$ are conservative finite-sample guarantees.
+We give explicit values so that the paper and the machine-checked proof in \cref{sec:scope} can be compared at the same thresholds.
+They leave the optimal risk between them undetermined.
+
+A useful way to read the denominator in \eqref{eq:den} is to consider a letter of probability $u$ in a Poisson sample of mean $k$.
+It occurs exactly once with probability $\phi(ku)$.
+Letters close to this scale contribute to the noise of a test trained on rare observations.
+Letters at a much larger mass can be identified and removed.
+A measure in \eqref{eq:I} allows the same population to supply noise at many scales, subject to a total mass budget.
+The contribution of the smallest positive mass is bounded by a constant times $k/n_+$, where $n_+$ is the support size.
+The increased signal on that support pays for the factor $n/n_+$, leaving at most $s-1$ other mass values.
+The proof must also run this reasoning in reverse.
+Given a measure, we will build a population and a sequential fabrication rule whose cost is controlled by this very denominator.
+
+The order of optimization in \eqref{eq:I} matters.
+At any one length $k$ a unit atom at $1/k$ maximizes the integral.
+Giving each length its own such atom would spend the mass budget repeatedly.
+\Cref{cor:root,cor:many} quantify the gain from having to share that budget.
+
+\prose{Adaptive arrivals}
+The upper bound has a version with no known future schedule.
+The number $R$ of trusted pairs remains fixed.
+The private prefix length available before step $j$ can be chosen using past trusted pairs, reports, coins and even the entire private sequence.
+Lengths must be finite, nondecreasing and announced as they occur.
+Under honesty the reported values are unchanged prefixes of an independent pair sequence.
+Under dishonesty the report increments and their lengths can be arbitrary.
+The essential restriction in both cases is that the next trusted pair retains its fresh product law given the information used to determine the reports and their lengths.
+In the procedure below, the information available just before pair $j$ consists of previous trusted pairs, commitments through step $j$, announced lengths and preparatory coins.
+We can include the entire private sequence and independent coins when modeling an honest scheduling rule.
+The verifier sends no information about future trusted pairs.
+
+\begin{proposition}[Power on realized schedules]\label{thm:adaptive}
+The verifier of \cref{thm:U}(ii) has size at most $1/16$.
+For any fixed separated pair with at most $s$ levels it satisfies
+\begin{equation}\label{eq:jointfail}
+ \Prb\{\text{no confirmation and }\scI_s\ge5\cdot10^{15}\}\le 0.05,
+\end{equation}
+where $\scI_s$ is computed on the realized schedule.
+\end{proposition}
+In particular the miss probability is at most $0.05$ if the threshold is reached almost surely.
+Equation~\eqref{eq:jointfail} bounds a joint event.
+For example, let $n=2$, $\eps=1/4$, $P=(5/8,3/8)$, $Q=(3/8,5/8)$ and $R\ge8\cdot10^{16}$.
+Announce zero lengths except that $m_R=2R$ if every previous trusted pair had equal letters.
+On every path $\scI_1=R/16$.
+Conditional on the exceptional schedule, which has probability $(15/32)^{R-1}$, all previous score differences in \eqref{eq:capital} vanish.
+Even the last update leaves capital at most $5/4$, so the conditional miss probability is one.
+The converse in \cref{thm:U} concerns deterministic schedules.
+A schedule selected using data may itself transmit information.
+
+\subsection{Proof outline}
+
+Averaging an honest interaction at fixed strings reduces the lower bound to tests against causal fabrications.
+The converse is exact, since a verifier can request every new private string before making the next disclosure.
+The reduction is given in \cref{lem:causal}.
+
+On the upper side, at each doubling of training size we learn two signed scores.
+A disjoint pilot estimates how much weight to give the next observations.
+The verifier multiplies its capital by a linear function of the average signed score. At equality the factor has conditional mean one. A reciprocal inequality controls the probability of a miss.
+For power, even a poor pilot can influence how long the schedule stays at that scale.
+We bound the expected \emph{positive shortfall} on every potential prefix.
+These losses are summable without conditioning on the selected schedule.
+
+On the lower side, use pairs of letters with an independent hidden sign.
+A small fraction of the pairs have larger, unbiased masses drawn from the optimizing measure.
+We call them masks.
+At equality a report can suggest the wrong type of pair.
+After a particular pair is hit twice, the prover may start reporting that pair as a mask.
+A switch changes only later reports.
+An earlier private hit must already have been allocated to the right part of the equality prior.
+The probability lost to switches contributes a drift term in a squared-density comparison.
+Finally the conversion from independent Poisson counts to fixed blocks reserves trusted positions backwards in time and private positions forwards.
+These opposite directions prevent a future trusted sample from entering a present report.

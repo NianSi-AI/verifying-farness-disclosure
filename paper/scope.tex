@@ -1,0 +1,27 @@
+\section{Interpretation and formal verification}\label{sec:scope}
+
+A public pair still contributes to ordinary testing, yet its value for checking a report depends on when that report was fixed.
+Across releases one population must supply all the noise in \eqref{eq:I}.
+This constraint explains why many weak stages together can be decisive.
+
+\prose{Formal statement}
+The accompanying Lean 4 development proves both implications of \cref{thm:U} at the stated cutoffs for deterministic schedules, finite direct reports and integer $s\ge1$.
+The theorem \texttt{Joint.Stage.deterministic\_boundary} in \texttt{Joint/ReleaseLower.lean} imposes the level cap on both hypotheses.
+A deterministic fabrication is a table whose reports through $j$ depend only on trusted pairs strictly before $j$.
+The field \texttt{Plan.H} records $m_j$.
+After merging repeated locations and dropping zero weights the finite designs represent exactly $\scM_{s-1}$.
+
+\prose{Upper bound}
+For each fixed alphabet size and plan $S$, \texttt{deterministic\_upper} gives one test simultaneously for all eligible $s,\eps$, with size at most $1/16$ at unrestricted equality and power at least $19/20$ at or above the cutoff.
+Its witness \texttt{check S} evaluates only on the last $\lceil R/2\rceil$ trusted pairs.
+At each such step it uses the reported prefix if $m_j\ge R$ and the trusted prefix otherwise.
+With $K=\max(R,m_j)$ it takes two slices of $2\lfloor K/8\rfloor$ pairs each and averages exactly over all training source choices and both scores.
+The step uses only $R$, the current length and visible prefixes.
+No efficiency bound is claimed.
+The verifier in \cref{sec:upper} samples source choices, takes slices of $\lfloor K/4\rfloor$ at dyadic scales $K$, and can use both prefixes together in four positions.
+
+\prose{Lower bound}
+Lean proves a separate comparison using fixed sample counts, groups of 64 positions and conditional reconstruction.
+Its intermediate test gap is at least $1/5$. The Poisson extraction in \cref{lem:extraction} gives a gap greater than $0.30$ in a different experiment.
+The paper supplies the interaction reduction, the extension to general measures and the guarantee for adaptive arrivals.
+The Lean result also leaves the randomized verifier of \cref{sec:upper}, the conditional simulation in \cref{sec:conditional} and the example opening \cref{sec:lower} outside its scope.

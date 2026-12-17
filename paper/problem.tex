@@ -1,0 +1,152 @@
+\section{What does disclosure cost?}\label{sec:problem}
+
+Two laboratories publish labelled samples. A third claims to have much more data showing that the laboratories sample from different distributions.
+It has seen the public record, and no one can authenticate its data.
+A verifier can afford a few new observations. How much would it have gained by asking for the report \emph{before} publication?
+
+The verifier can test the two distributions directly on all trusted observations.
+It can also learn a set of letters from the report and estimate the difference in its probabilities on observations held in reserve.
+Reusing public observations for this second purpose invites selection bias.
+Under uniform equality, for example, a prover can name the letters in the first public sample.
+Their frequency in that sample is one, yet a fresh draw hits the set with probability at most the sample size divided by the alphabet size.
+
+That example defeats one check. A verifier could instead inspect collisions, ask questions that reveal some hidden observations, then test on what remains.
+To rule out every such strategy, we will compare the full joint laws of the archive, the report and the hidden sample.
+
+\subsection{A single public archive}
+
+Fix two distributions $P,Q$ on $[n]$, $n\ge2$, and $0<\eps\le1/4$.
+A pair consists of one draw from each distribution, in source order.
+All observations are independent, with their source labels retained.
+Write $D_k(P,Q)$ for the law of $k$ such pairs, including the empty string for $k=0$.
+The initial experiment has three blocks, with nonnegative integer budgets per source.
+\begin{center}
+\begin{tabular}{@{}clll@{}}
+\toprule
+Block & Law & Who sees it initially? & Status\\
+\midrule
+$\cU$ & $D_h(P,Q)$ & Both parties & Trusted archive\\
+$\cS$ & $D_m(P,Q)$ & Honest prover & Unauthenticated history\\
+$\cV$ & $D_t(P,Q)$ & Verifier & Trusted blind sample\\
+\bottomrule
+\end{tabular}
+\end{center}
+The archive is public before the prover receives its history or sends a message.
+The honest prover observes $\cS$ and may send any function of its information and coins.
+A \emph{direct report} sends the sample string itself. Once sent, it cannot be revised.
+We allow general interactive messages throughout the lower bound.
+
+The honest prover and verifier use fixed procedures across all distribution pairs.
+They may know the budgets, $n$ and $\eps$.
+Computation and communication are unrestricted.
+The parties may interact, using public and private randomness independent of the observations.
+In particular, messages from the verifier may tell the prover something about $\cV$.
+
+The outcome of interest is \emph{confirmation of farness}.
+We require, with probabilities averaged over all observations and coins,
+\begin{align*}
+ P=Q &\quad\Longrightarrow\quad
+ \Prb(\text{confirmation})\le1/3
+       &&\text{against every prover},\\
+ \TV(P,Q):=\tfrac12\textstyle\sum_x |P_x-Q_x|\ge\eps
+ &\quad\Longrightarrow\quad
+ \Prb(\text{confirmation})\ge2/3
+       &&\text{with the honest prover}.
+\end{align*}
+A dishonest prover may know the common law, use the archive and invent all its data.
+It learns about $\cV$ only through the protocol.
+Failure to decide counts as no confirmation.
+The claim and the two sources are fixed before sampling.
+There is no requirement between the two hypotheses.
+Call the experiment \emph{feasible} if the two guarantees can be met.
+
+\prose{The answer for one archive}
+Put $R=h+t$ and define
+\begin{align}
+ \bmu(k)&=\min\{\eps^2,\ \eps^4 k/n,\ \eps^4 k^2/n^2\},
+ &\gmu(k)&=\min\{\eps^2,\ \eps^4 k/n\},\label{eq:b}\\
+ A&=\eps^4\min\{R^3/n^2,R^2/n\},
+ &B&=t\bmu(m),\qquad F=\max\{A,B\}. \label{eq:F}
+\end{align}
+We call a scalar a \emph{boundary score} if its being at most a small positive absolute constant implies infeasibility and its being at least a large absolute constant implies feasibility.
+The constants are uniform over all parameters unless specified otherwise.
+
+\begin{corollary}[One archive]\label{thm:archive}
+The quantity $F$ is a boundary score, with cutoffs $10^{-18}$ and $10^{18}$.
+One message, sent before any challenges, suffices for the upper bound.
+The converse holds under arbitrary interaction.
+\end{corollary}
+
+In sample units the trusted route requires $R$ of order
+$\max\{n^{2/3}/\eps^{4/3},\sqrt n/\eps^2\}$.
+At $m>0$ the other route requires $t$ of order
+$\max\{\eps^{-2},n/(\eps^4m),n^2/(\eps^4m^2)\}$.
+The lower bound requires at least one of these two scores to be bounded away from zero.
+The score does not specify the optimal power at a given finite value of $F$.
+
+The order of events matters even with the same three budgets.
+For example, take
+\begin{equation}\label{eq:stress}
+ \eps=n^{-1/5},\quad h=\lfloor n^{23/25}\rfloor,\quad
+ m=\lfloor n^{11/10}\rfloor,\quad t=\lfloor n^{3/5}\rfloor .
+\end{equation}
+Here $R\sim h<n$ and $n<m<n/\eps^2$, so $\bmu(m)\sim n^{-7/10}$.
+With the archive already public,
+\[
+ A\sim n^{-1/25},\qquad t\bmu(m)\sim n^{-1/10}.
+\]
+Verification is eventually infeasible, even though $\eps^4 h^2/n\sim n^{1/25}$ suffices for a flat pooled law.
+If the same report is due before any disclosure, all $R$ trusted pairs can evaluate it independently.
+The score becomes $R\bmu(m)\sim n^{11/50}$, so verification succeeds.
+In sample units, fix $h,t,\eps$ as in \eqref{eq:stress} and vary $m$.
+Solving $R\bmu(m)\asymp1$ before disclosure and $t\bmu(m)\asymp1$ afterwards gives required history sizes of orders $n^{47/50}$ and $n^{6/5}$, a factor of $n^{13/50}$.
+
+\subsection{Why the number of probability levels matters}
+
+Write $p_x=(P_x+Q_x)/2$.
+A \emph{level} is a distinct strictly positive value of $p_x$.
+A zero-mass letter costs no level.
+The values, their multiplicities and their locations are unknown.
+Let $s$ bound the number of levels on the alternative.
+We will prove the upper bounds against arbitrary equality laws, and the lower bounds even if the same level cap is imposed at equality.
+The two hypotheses may have different values and multiplicities.
+
+Using natural logarithms and the convention $H/\ell(0)=0$, define
+\begin{align}
+ G&=t\gmu(m),\qquad H=\eps^4R^2m/n^2,\qquad
+ \ell(b)=1+\max\{0,\log(1/b)\}\quad(b>0), \label{eq:lg}\\
+ F_1&=\max\{\eps^4R^2/n,G\},\qquad
+ F_2=\max\{F,\min\{G,H/\ell(B)\}\},\qquad
+ F_s=F\quad(s\ge3). \label{eq:levels}
+\end{align}
+
+\begin{corollary}[Profile of a single archive]\label{thm:levels}
+For each $s\ge1$, $F_s$ is a boundary score with the same cutoffs $10^{-18}$ and $10^{18}$.
+One test attains the upper bounds simultaneously without the values of $s$ or $\eps$.
+\end{corollary}
+
+The gain at two levels has a logarithmic boundary.
+For fixed $\eps=1/4$, $m\sim n^{4/5}$, $t\sim n^{1/3}$ and $h\sim n^{3/5}(\log n)^\gamma$,
+we have $F\to0$, $B\asymp n^{-1/15}$, $G\asymp n^{2/15}$ and
+$H/\ell(B)\asymp(\log n)^{2\gamma-1}$.
+The two-level problem is eventually feasible for $\gamma>1/2$ and infeasible for $\gamma<1/2$.
+For $0<\gamma<1/2$ the penalty changes the answer because $H$ diverges even as $H/\ell(B)$ vanishes.
+A third level makes the problem infeasible for every fixed $\gamma$.
+An earlier transition already occurs with no history.
+Taking $m=t=0$ and $h\sim n^{3/5}$ gives $F_1\to\infty$ and $F_2\to0$.
+\Cref{fig:phase} shows all four regions in one slice.
+\input{phase}
+
+We derive both corollaries from the general result below.
+The reason that three levels suffice here is that there are at most two distinct useful training scales.
+At each scale, observations on frequently occurring letters can conceal evidence on less frequent letters.
+The same population must supply that mass at all scales.
+With many releases this constraint can make a sequence of individually inconclusive checks decisive.
+We will also see why, in \eqref{eq:stress}, an apparently helpful fabrication that preserves the true mass classes lets the verifier identify the light letters and test them on the archive.
+
+\prose{Organization}
+\Cref{sec:main} states the schedule theorem and describes the proof.
+\Cref{sec:conseq} derives the archive formulas and shows why repeated disclosures can require many levels.
+We compare prior results in \cref{sec:related} and prove the two directions in \cref{sec:upper,sec:lower}.
+\Cref{sec:scope} specifies the scope of the accompanying formal proof.
+\Cref{app:design} gives the support calculation for the unrestricted optimization.

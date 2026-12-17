@@ -1,0 +1,536 @@
+\section{The converse with irrevocable reports}\label{sec:lower}
+
+The proof of \cref{thm:U}(i) has two time constraints.
+A fabricated history can use all earlier trusted observations, but none of the later ones.
+It must also extend the history it has already reported.
+The second restriction is material even in a model with no computational or communication costs.
+
+\prose{Why redrawing signs can fail}
+Consider the budgets in \eqref{eq:stress} and even $n=2N$.
+Choose a uniform set of $d=\lfloor R/100\rfloor$ heavy letter pairs of raw mass $1/R$ each.
+Each remaining pair has mass $1/N$.
+Normalize by $T=d/R+(N-d)/N\to1.01$.
+At equality all endpoints are fair. On the alternative give each light pair an independent bias $\pm2\eps$ and reverse the endpoints for the second source as in \cref{sec:conditional}.
+The resulting TV distance is $2\eps(N-d)/(NT)>\eps$ for large $n$.
+
+Suppose the fabrication preserves each pair's honest marginal count in the report given the types, but may choose endpoints using the archive.
+This includes redrawing just the signs.
+Among the $2m$ reported letters a heavy pair has binomial count of mean $2m/(RT)$, a light one of mean $2m/(NT)$.
+Thresholding at $m/R$ recovers every type except with probability at most $n\exp(-c m/R)=o(1)$ by Chernoff bounds, since $m/R\asymp n^{9/50}$.
+This requires no independence between the archive and report.
+
+For each of the $2h$ archive letters, reverse the second source's endpoints and write $I_a,S_a$ for the pair index and endpoint sign.
+On the true light set $\mathcal A$ consider
+\[
+ C_{\mathcal A}=\sum_{1\le a<b\le2h}
+    \ind_{\{I_a=I_b\in\mathcal A\}}S_a S_b .
+\]
+The mean is zero at equality and $\binom{2h}{2}(2\eps)^2(N-d)/(NT)^2\asymp h^2\eps^2/n$ on the alternative.
+Both variances are $O(h^2/n+h^3\eps^2/n^2)$.
+Indeed, condition on the types and biases. Each term has second moment $O(1/n)$, disjoint terms are independent and two terms sharing a position have a nonzero product only on a triple hit of one light pair.
+This occurs with probability $O(1/n^2)$, and the two remaining signs have mean product $4\eps^2$ or zero, giving covariance $O(\eps^2/n^2)$.
+The conditional mean of the sum is independent of the assignment.
+Replacing $\mathcal A$ by its estimate changes the decision only on a classification error.
+A midpoint test therefore has error
+\[
+ O\!\left(\frac{n}{h^2\eps^4}+\frac{1}{h\eps^2}\right)+o(1)
+ =O(n^{-1/25}+n^{-13/25})+o(1).
+\]
+Thus the archive and report alone have joint laws at TV distance tending to one for these fabrications.
+This test gives no soundness guarantee against an arbitrary prover.
+Our construction will allocate the first reported hit to a suitable true subtype and, after certain trusted collisions, change the type suggested by future reports.
+
+\subsection{Reduction and extraction}
+
+Group the releases into blocks of lengths $a_i>0$ with cumulative histories $m_i$.
+Write $d_i=m_i-m_{i-1}$, $m_0=0$.
+A causal fabrication outputs $d_i$ new pairs just before block $i$.
+Its inputs are the earlier trusted blocks, its own past outputs and independent randomness.
+It can be chosen separately at each null.
+
+\begin{lemma}[Causal reports]\label{lem:causal}
+Feasibility is equivalent to the existence of a single $[0,1]$-valued function of all trusted and reported strings with expectation at least $2/3$ on honest alternatives and at most $1/3$ against every causal fabrication at equality.
+A final private increment arriving after all trusted data are public can be deleted.
+\end{lemma}
+\begin{proof}
+Let $y,x$ denote complete trusted and private strings.
+Collect all public and private coins of the honest protocol in a random tape $C$ and denote its confirmation indicator by $A(y,x,C)$.
+Set $f(y,x)=\E_C A(y,x,C)$.
+Averaging $f$ over honest strings gives the required power.
+
+At a fixed null, draw a separate seed $D$ for a causal fabrication, independent of $C$ and of the trusted data $Y$.
+A dishonest prover feeds the fabricated increments $X_i$ to a copy of the honest code as they become due.
+The copy responds to every message, including voluntary disclosures about future trusted blocks.
+Only the generator of $X_i$ ignores those messages, using $D$ and trusted blocks strictly before $i$.
+If the protocol halts early, complete the strings for the analysis by applying the same generator to the unused trusted data in order.
+This leaves the outcome unchanged and makes $X$ a function of $(Y,D)$ even on halted paths.
+Thus $C$ is independent of $(Y,X)$ and
+$\E[A(Y,X,C)\mid Y,X]=f(Y,X)$.
+Soundness against this prover gives the desired upper bound.
+
+Conversely request each increment on time, send only the mandatory disclosures and confirm with probability $f(y,x)$.
+Any well-formed strategy induces a causal fabrication.
+Reject a missing or malformed report. Completing its remaining entries arbitrarily can only increase the expected value relative to rejection.
+For an increment arriving after the last release, maximize the function over that increment, pointwise given all the other strings.
+A dishonest prover can attain the maximum and honest power can only increase.
+\end{proof}
+
+For the rest of the proof take $R>0$.
+Write $N=\lfloor n/2\rfloor$ and use $N$ disjoint pairs of \emph{letters}.
+These are distinct from the sample pairs, which are ordered by source.
+Any remaining letter has mass zero.
+Assign a letter pair a raw mass $u\ge0$ and bias $b'$.
+The first source gives its endpoints masses $u(1\pm b')/2$ and the second interchanges them.
+Divide both sources by the same total mass $T$ when positive.
+The TV distance is $\sum u|b'|/T$ and the two pooled probabilities within this pair equal $u/(2T)$.
+Reversing endpoints in the second source converts a block of $a$ sample pairs to $2a$ iid letters.
+The reversal is a fixed bijection.
+
+For effort $l$ write $P_l(u,b')$ for the two independent Poisson counts of means $lu(1\pm b')/2$.
+Use efforts $\kappa d_i$ for incoming reports and $z_i=\kappa a_i$ for trusted blocks, where $\kappa=64$.
+Conditional on an assignment, all genuine counts are independent.
+At equality, reports of counts can depend on the assignment, earlier trusted counts and earlier reports.
+The true trusted law is unchanged.
+Assignments and simulations will be independent across letter pairs.
+Write $\altlaw$ and $\nulllaw$ for the resulting laws of the full array on one letter pair in the genuine and fabricated experiments.
+
+\begin{lemma}[Opposite orders of extraction]\label{lem:extraction}
+Suppose that the mass is at least $1/2$ and the specified promises hold, including separation on the alternative and equality on the null, with assignment probabilities at least $0.96$ and $0.999$ respectively.
+Feasibility implies
+\[
+ \TV(\altlaw^{\otimes N},\nulllaw^{\otimes N})>0.30 .
+\]
+\end{lemma}
+\begin{proof}
+Use the same extraction kernel on both arrays.
+Uniformly order the full multiset of letters in each count block.
+Starting with the last trusted request and going backwards, supply request $i$ from unused positions of trusted blocks $j\ge i$, by a deterministic rule using lengths only.
+On any failure use a fixed fallback for the whole output.
+For histories work forwards, keeping unused letters in a queue, supplying each request from history blocks through that time and padding any shortage by a fixed letter.
+Each request uses twice its budget in positions.
+Undo endpoint reversal on the second half of each extracted block.
+
+Trusted success requires and is implied by having enough positions in every suffix.
+For genuine histories it suffices to have enough positions in every prefix.
+At a good assignment, an accumulated budget $q\ge1$ has genuine count $Z$ of mean at least $32q$.
+Thus $\Prb(Z<2q)\le 4^q\E 2^{-Z}\le(4e^{-16})^q$.
+Each family of events costs less than $10^{-6}$ by summing over distinct $q$, since zero increments give no genuine counts.
+Conditional on genuine lengths the ordered positions are iid with the normalized first-source law, by Poisson splitting.
+Thus on the genuine side the expectation of the function from \cref{lem:causal} is at least $0.96(2/3)-2\cdot10^{-6}$.
+
+Fix a good null assignment and condition only on trusted success.
+Let $\mathbf L$ be the vector of Poisson trusted lengths, $\mathcal E$ the event of trusted success and $Y$ the extracted trusted string.
+The event $\mathcal E$ depends only on $\mathbf L$.
+By splitting, for every successful length vector the selected positions and the unused positions are independent iid samples from the normalized null law $P$.
+In particular,
+\[
+ \Prb(\mathbf L=l,Y=y\mid\mathcal E)=\Prb(\mathbf L=l\mid\mathcal E)\,D_R(P,P)(y).
+\]
+A fabricator can first sample $\mathbf L$ conditional on $\mathcal E$ independently of the fixed trusted data.
+It uses the same length rule to mark positions for the requests.
+When fixed block $j$ is released, every marked position in Poisson block $j$ belongs to a request $i\le j$ and can be filled from the data now public, reversing endpoints as needed.
+Fill unused positions independently from $P$.
+This reconstructs block $j$ in time to generate the next count report, whose forward queue uses only histories already generated.
+
+For example, with two requests of two positions each, lengths $(4,0)$ would allow a forward allocation from the common pool to place both requests in the first block.
+Reconstructing that block could then require the second trusted sample before its release.
+The suffix rule excludes $(4,0)$, but accepts $(0,4)$, for which both requests can safely use block two.
+The assignment may be hard-coded for this null.
+Randomization of such a strategy is allowed, or can be averaged over deterministic tables on the finite strings.
+This argument imposes no success condition on fabricated histories.
+The expectation is at most $1/3+0.001+10^{-6}$ after averaging.
+Taking the difference proves the lemma.
+\end{proof}
+
+\subsection{An intermediate experiment}
+
+Suppose $\scI_s\le10^{-16}$.
+Take a finite witness $\mu$ in \eqref{eq:I} with
+\[
+ M_i=\max(R,m_i),\qquad I'=\sum_i a_i q_\mu(M_i)\le1.1\cdot10^{-16}.
+\]
+For $s=\infty$ partition the range of the bounded vector $(\phi(M_i u))_i$ into small cells and move the mass of each nonempty cell to one representative.
+The integrals change arbitrarily little and $D_\mu(M_i)\ge M_i/n>0$ ensures continuity of each price.
+Define
+\[
+ w_i=\kappa(R+m_i),\quad \lambda_i=z_i/N,\quad
+ \omega_i=w_i/N,\quad D_0=600\kappa .
+\]
+The effort $w_i$ counts everything through block $i$ plus all \emph{future trusted} observations.
+It lies in $[\kappa M_i,2\kappa M_i]$.
+Call a block early if $\omega_i\le1/100$ and late otherwise.
+The late blocks form a suffix.
+Since $N\ge n/3$, for late blocks $M_i>n/D_0$ and \cref{lem:scale} gives
+\begin{equation}\label{eq:lateprice}
+ q_\mu(M_i)\ge\max\{\gmu(M_i)/(2D_0),\ \eps^4/(2D_0^2)\}.
+\end{equation}
+Moreover $R\bmu(R)\le2I'$.
+This excludes $R\eps^2\ge n$ and gives $(\eps^2R/n)^2\le R\bmu(R)$ on the other branches.
+Hence for $b\le2\eps$ and $\eta=b^2$ we have
+$\eta\lambda_i\le12\kappa\sqrt{2I'}<1$.
+
+A genuine light pair has mass $1/N$ and bias $\pm b$ with an independent fair sign fixed for the entire path.
+Write $L$ for its law and $\cD$ for the corresponding unbiased product law.
+Define $J$ on the same paths by using the genuine predictive distribution given the observed prefix at every step, except that \emph{late trusted} blocks are sampled independently from $\cD$.
+The predictive rule always uses the posterior calculated under $L$, including after a replacement.
+
+\begin{lemma}[Late observations]\label{lem:late}
+For $0<b\le2\eps$,
+\begin{equation}\label{eq:latebound}
+ N\KL(L\Vert J)
+ \le 9\eta\sum_{\mathrm{late}} z_i\min(1,\eta\omega_i)
+ \le 864\kappa^2\sum_{\mathrm{late}}a_i\gmu(M_i)
+ \le 3\cdot10^{11} I'.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $v>0$ the exponential series at the two endpoints gives
+\begin{equation}\label{eq:poicross}
+ \sum_c\frac{P_l(u,b')(c)P_l(u',b'')(c)}{P_l(v,0)(c)}
+ =\exp\!\left(\frac l v\big[(u-v)(u'-v)+uu'b'b''\big]\right).
+\end{equation}
+At zero effort use the point mass.
+Given the prefix including the current history, let $A$ be the posterior mean of the sign.
+The conditional chi-square divergence of the next trusted block from its fair version is
+$\cosh(x)-1+A^2\sinh(x)$ with $x=\eta\lambda_i$ by \eqref{eq:poicross}.
+
+Under $L$, $\E A^2\le\min(1,\eta\omega_i)$.
+Indeed counts of hits without endpoints are independent of the sign.
+Starting at zero, a posterior mean $a$ updates on a hit $X=\pm1$ to
+$(a+bX)/(1+abX)$, with $\Prb(X=\pm1\mid a)=(1\pm ab)/2$.
+The conditional mean square increment of this martingale is
+$\eta(1-a^2)^2/(1-\eta a^2)\le\eta$.
+Sum conditionally on the hit counts, whose total so far has mean at most $\omega_i$.
+
+Use the chain rule in the direction $L$ to $J$, bound conditional relative entropy by chi-square divergence and use
+$\cosh(x)-1\le x^2$, $\sinh(x)\le2x$ for $0\le x\le1$.
+Since $x\le\min(1,\eta\omega_i)$ this gives the first inequality with slack.
+Now $\omega_i\le6\kappa M_i/n$ and $\eta\le4\eps^2$.
+The last step uses \eqref{eq:lateprice}.
+\end{proof}
+
+If every block is late, take $b=\eps$ and all masses $1/N$ on both sides.
+At equality use zero biases and fabricate by the predictive rule of $J$.
+Thus $\nulllaw=J$ and $\altlaw=L$.
+Total mass is one and the alternative has TV distance $\eps$.
+Pinsker's inequality and \cref{lem:late} contradict \cref{lem:extraction}.
+In particular no assumption on large alphabet size is needed in this case.
+
+\subsection{Turning the measure into two priors}
+
+Assume there is an early block.
+Then $N\ge100\kappa$ and $\kappa R/N\le1/100$.
+Set $b=2\eps$ and $\eta=b^2\le1/4$.
+Move each atom $v$ of $\mu$ to $u=v/(2\kappa)$ and discard it if $u<1/N$.
+Denote the retained positive weights by $c_u$.
+Independently on each letter pair, take a mask of mass $u$ and zero bias with probability $c_u/(100Nu)$ on both hypotheses.
+The remaining probability $p\ge0.99$ is for a light pair.
+Use the signed law $L$ there on the alternative.
+On the null use zero bias and the following two subtypes for the \emph{true} mass,
+\begin{equation}\label{eq:subtypes}
+  (1+\eta)/N \ \text{ with probability }\ 1/(1+\eta),
+   \qquad 0 \ \text{ with probability }\ \eta/(1+\eta).
+\end{equation}
+
+Both assignments have at most $s$ positive levels after normalization.
+The alternative has $T\ge1$ and expected total mask mass at most $0.01$.
+With probability at least $0.98$ the masks have mass at most $1/2$, so at least half the normalized mass is light and the TV distance is at least $\eps$.
+On the null the fraction of nonzero light pairs has expectation at least $0.99/1.25$ and variance at most $1/(4N)$.
+Thus $\Prb(T<1/2)\le4/N<0.001$.
+These are the assignments required in \cref{lem:extraction}.
+
+Let $C_u$ denote the product of the unbiased mask blocks at mass $u$.
+A mask at equality reports its own independent counts.
+Define
+\begin{equation}\label{eq:mixJ}
+ \altlaw=pL+\sum_u\frac{c_u C_u}{100Nu},\quad
+ \midlaw=pJ+\sum_u\frac{c_u C_u}{100Nu},\quad
+ \nulllaw=pK+\sum_u\frac{c_u C_u}{100Nu},
+\end{equation}
+where we construct $K$ on a light null pair below.
+By log-sum and \cref{lem:late}, $N\KL(\altlaw\Vert\midlaw)\le3\cdot10^{11} I'$.
+
+At an early block write
+\[
+ t_i=M_i/n,\quad d_i^*=D_\mu(M_i),\quad
+ B_i^*=\eps^4 a_i M_i^2/n^2,\quad E_i=\sum_u c_u M_i u e^{-w_i u}.
+\]
+Call the block active if $E_i\ge t_i$.
+The denominator satisfies
+\begin{equation}\label{eq:maskprice}
+ d_i^*\le1,\quad a_i q_\mu(M_i)=B_i^*/d_i^*,\qquad
+ d_i^*\le(1+6\kappa)t_i+2\kappa E_i
+       \le(1+8\kappa)\max(t_i,E_i).
+\end{equation}
+Indeed $M_i\le N/(100\kappa)$, the discarded atoms contribute at most $2\kappa M_i/N$ and $w_i\le2\kappa M_i$.
+In particular an empty mask set makes every early block inactive.
+
+\subsection{How to fabricate a prefix}
+
+A hit is a single occurrence of either endpoint, in any report or trusted count on the pair.
+Keep the subtype in \eqref{eq:subtypes} fixed for the whole simulation.
+For two hits the genuine sign mixture rewards equal endpoints by a factor $1+\eta$ and discounts opposite ones by $1-\eta$.
+We first arrange for a trusted hit following a reported hit to have the larger factor up to the small change in the Poisson exponential.
+Then we remove some paths with opposite endpoints from the light simulation.
+The following instructions apply until a switch is made.
+
+\prose{First hit}
+Before any hit in the early part, let $\alpha$ be the conditional probability of the nonzero subtype given the all-empty prefix of the simulation.
+Let $P_*$ be the genuine predictive law of the incoming history block given the observed prefix.
+The zero subtype always reports empty.
+The nonzero subtype reports each nonempty $c$ with probability $P_*(c)/\alpha$, assigning the remainder to the empty count.
+After a hit, use $P_*$ as it stands.
+Starting with the first late history, always use $P_*$ regardless of subtype.
+Compute it anew at the observed prefix each time.
+
+\prose{Switch}
+Immediately after an active trusted block $i$, switch with probability $2\eta/(1+\eta)$ if there are now exactly two hits in total, at opposite endpoints, with at least one hit in the current trusted block.
+Otherwise do nothing.
+On switching, select $u$ with probabilities
+\begin{equation}\label{eq:alloc}
+ \rho_{iu}=\frac{c_u M_i u e^{-w_i u}}{E_i}.
+\end{equation}
+Use independent unbiased count blocks at that mass for every \emph{subsequent} report.
+All trusted observations keep their true law.
+A switch at the end can be recorded privately even when no reports remain.
+
+The allocation of a first hit makes the averaged history kernel equal to $P_*$ and ensures that a hit on an unswitched early path certifies the nonzero subtype.
+To check feasibility, an empty prefix of total effort $l$ has simulation probability $p_{\varnothing}\ge\exp(-(1+\eta)l/N)$.
+Inductively, a history block contributes its genuine empty probability after averaging, and a trusted block has rate at most $(1+\eta)/N$.
+The zero subtype remains empty, so at an early step
+\begin{equation}\label{eq:alpha}
+ 1-\alpha=\frac{\eta}{(1+\eta)p_{\varnothing}},\qquad
+ |1-(1+\eta)\alpha|\le2\eta\omega_i,\qquad \alpha>3/4.
+\end{equation}
+The total nonempty probability to allocate is at most $\omega_i\le1/100$.
+This closes the induction.
+If the first hit in a report had instead been sampled independently of subtype, the next trusted hit would have the wrong likelihood even when its endpoint agreed with the first.
+
+\subsection{The unswitched part}
+
+Let $K_0$ be the subprobability on paths with no switch, and $Q_i$ the subprobability on paths switched at $i$.
+Then $K=K_0+\sum_i Q_i$.
+On prefixes use the density
+\[
+ Z_l=\frac{d\Prb_K\{\text{prefix through step }l\in\cdot,\ 
+                       \text{no switch through }l\}}{dJ_{\le l}} .
+\]
+Here the probability includes the private switching coins.
+Only survival \emph{so far} enters the numerator.
+Thus $Z$ starts at one and ends at $dK_0/dJ$.
+There is no change at an early history step.
+We treat the late suffix as one final step.
+All moment estimates for $Z$ use $J$.
+
+At an early trusted block let $k$ be the number of prior hits, including the just reported history, and let $j$ be the count of new hits.
+Abbreviate $\lambda=\lambda_i$, $\omega=\omega_i$ and recompute $\alpha$ at this instant.
+For $k=0$ the empty prefix in \eqref{eq:alpha} includes the incoming history.
+For $k>0$ we have $\alpha=1$ because a hit certifies the nonzero subtype.
+Relative to the fair block the incoming trusted density before switching is
+\[
+ f_j=\alpha e^{-\lambda\eta}(1+\eta)^j+(1-\alpha)e^\lambda\ind_{\{j=0\}}.
+\]
+Let $g$ be the genuine predictive density relative to the same block and $r$ the switching probability, including its event indicator.
+With $\Delta=(1-r)f_j-g$ the increment is $Z_{i-}\Delta/g$, where $i-$ indicates the moment just before the trusted block.
+Since $g\ge2^{-j}$, $f_0\le e^\lambda$ and $f_j\le(1+\eta)^j$ for $j\ge1$, multiplication gives
+\begin{equation}\label{eq:incoming}
+ Z_{i-}\le e^\omega 3^k .
+\end{equation}
+Under $J$ the early prefix is genuine, hence $k$ is Poisson of mean at most $\omega$.
+
+\begin{lemma}[Local correction]\label{lem:local}
+At an early trusted block,
+\begin{equation}\label{eq:local}
+ \E_J (Z_i-Z_{i-})^2
+ \le 10^6\eta^2\lambda
+ \begin{cases}
+ \omega^2&\text{if active},\\
+ \omega&\text{otherwise}.
+ \end{cases}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The expression to bound is $\E_J[Z_{i-}^2\sum\cD_i\,\Delta^2/g]$, with the sum over the trusted block.
+At $j=k=0$ expand $f_0$ through first order in $\lambda$.
+The linear term is $\lambda(1-(1+\eta)\alpha)$ and the absolute remainder is at most $2\eta\lambda^2$ by \eqref{eq:alpha}.
+Thus $|\Delta|\le4\eta\lambda\omega$ there.
+At $j=0,k\ge1$ it is at most $\eta\lambda$.
+The total contribution of $j=0$ is bounded by
+$2\eta^2\lambda^2[16\omega^2+\exp(9\omega)-1]$.
+At $j=1,k=0$ we have $g=1$ and $|\Delta|\le3\eta\omega$, at cost at most $36\eta^2\lambda\omega^2$.
+
+\prose{Exactly two hits}
+The two cases with $j\ge1$ have different initial conditions.
+At $(k,j)=(1,1)$ the first endpoint has already moved the posterior sign mean to $\pm b$.
+At $(0,2)$ both endpoints arrive together and we average their joint likelihood over a fair sign.
+In both cases the genuine factor $g$ is $1+\eta$ on agreement and $1-\eta$ on disagreement.
+On an active block, the corresponding surviving factors, with the common exponential removed, are
+\[
+\begin{array}{@{}cccc@{}}
+ \toprule
+ & &\multicolumn{2}{c}{e^{\lambda\eta}(1-r)f_j}\\
+ \cmidrule(lr){3-4}
+ (k,j)&e^{\lambda\eta}f_j&\text{agreement}&\text{disagreement}\\ \midrule
+ (1,1)&1+\eta&1+\eta&1-\eta\\
+ (0,2)&\alpha(1+\eta)^2&\alpha(1+\eta)^2&\alpha(1+\eta)(1-\eta)\\
+ \bottomrule
+\end{array}
+\]
+Indeed on disagreement $1-r=(1-\eta)/(1+\eta)$.
+The extra factor $\alpha(1+\eta)$ in the second row differs from one by at most $2\eta\omega$ by \eqref{eq:alpha}.
+With $1-e^{-\lambda\eta}\le\lambda\eta$ this gives $|\Delta|\le5\eta\omega$ on active blocks.
+On inactive blocks $r=0$ and $|\Delta|\le5\eta$.
+Using $1/g\le2$, \eqref{eq:incoming} and the count probabilities, the inactive cost is at most
+\[
+ 2e^{2\omega}(9\omega\lambda+\lambda^2/2)(5\eta)^2
+ \le1000\eta^2\lambda\omega .
+\]
+On active blocks the bound gains another factor $\omega^2$.
+
+\prose{Three or more hits}
+For $j\ge1$ and $k+j\ge3$, the absolute posterior mean is bounded by $\tanh(k\operatorname{arctanh} b)\le kb$.
+Expanding the product of $j$ sign likelihoods gives $|g-1|\le\eta(1+k)2^j$ by separating odd and even powers.
+Also $|f_j-1|\le2^j\eta$ by \eqref{eq:alpha} and the binomial expansion.
+It follows that $|\Delta|\le4\eta(1+k)2^j$.
+Using $(1+k)^2\le4^k$, the remaining contribution is bounded by
+\[
+ 32\eta^2\sum_{\substack{k+j\ge3\\ j\ge1}}
+ \frac{(36\omega)^k(8\lambda)^j}{k!\,j!}
+ \le 256\eta^2\lambda\, (44\omega)^2 e^{44\omega}/2
+ <4\cdot10^5\eta^2\lambda\omega^2 .
+\]
+Adding these bounds proves \eqref{eq:local}.
+\end{proof}
+
+\prose{The late suffix}
+On entering the suffix without a switch, the zero subtype has probability at most $2\eta$ by \eqref{eq:alpha}, including the case of a final empty early trusted block.
+It has probability zero after any early hit.
+In the suffix all conditional history kernels agree with $J$ even given the subtype.
+They cancel in the likelihood.
+The remaining ratio is that of a mixture of \emph{entire} trusted suffixes, shifted to mass $(1+\eta)/N$ or to zero, against the fair suffix.
+The mixing weights are those at entry.
+Put $\rho=\sum_{\mathrm{late}}\lambda_i\le1/100$.
+Conditional on the entering prefix, the integral of the squared deviation of this likelihood from one is bounded using \eqref{eq:poicross} by
+\[
+ 2\big[e^{\eta^2\rho}-1+(2\eta)^2(e^\rho-1)\big]\le20\eta^2\rho.
+\]
+The incoming squared density integrates to at most $e^{2/100+8/100}<2$ by \eqref{eq:incoming} applied through the last early step.
+Hence the final increment has second moment at most $40\eta^2\rho$.
+Its conditional mean is zero.
+
+\prose{Accumulation without a factor for time}
+At an early trusted step the conditional mean increment is $-Z_{i-}s_i$, where $s_i$ is the conditional chance of switching under the incoming unswitched simulation.
+Write
+\[
+ dK_0/dJ-1 = W-V,\qquad V=\sum_{\mathrm{early}} Z_{i-}s_i ,
+\]
+where $W$ sums the centered increments, including the late increment.
+The centered increments are orthogonal.
+For clarity put
+\begin{align*}
+ C_a&=10^6\cdot576\kappa^3,&
+ C_b&=10^6\cdot96\kappa^2(1+8\kappa),&
+ C_l&=40\cdot32\kappa D_0^2 .
+\end{align*}
+Then
+\begin{equation}\label{eq:Wprice}
+ N\E_J W^2\le\max(C_a,C_b,C_l) I'.
+\end{equation}
+Indeed $N\eta^2\lambda_i\omega_i^2\le576\kappa^3 B_i^*$ and
+$N\eta^2\lambda_i\omega_i\le96\kappa^2 B_i^*/t_i$.
+Apply \eqref{eq:local} and \eqref{eq:maskprice} on the two types of early indices and \eqref{eq:lateprice} on the suffix.
+
+For $k=0$ or $1$, respectively, $s_i$ is at most $2\eta\lambda_i^2$ or $3\eta\lambda_i$ by the Poisson count probabilities.
+It vanishes otherwise.
+The corresponding incoming densities are at most two or four by \eqref{eq:incoming}, and $\Prb_J(k=1)\le\omega_i$.
+Thus $\|Z_{i-}s_i\|_{L^2(J)}\le16\eta\lambda_i\sqrt{\omega_i}$.
+By Cauchy--Schwarz,
+\[
+ \left(\sum_{\mathrm{early}}\lambda_i\sqrt{\omega_i}\right)^2
+ \le\left(\sum_i\frac{\lambda_i}{\omega_i}\right)
+       \sum_{\mathrm{early}}\lambda_i\omega_i^2,\qquad
+ \sum_i\frac{\lambda_i}{\omega_i}=\sum_i\frac{a_i}{R+m_i}\le1 .
+\]
+The triangle inequality in $L^2(J)$ therefore gives
+\begin{equation}\label{eq:Vprice}
+ N\E_J V^2\le256N\eta^2\sum_{\mathrm{early}}\lambda_i\omega_i^2
+       \le C_v I',\qquad C_v=256\cdot576\kappa^3 .
+\end{equation}
+Centering matters here.
+The density of surviving paths loses mass at switches, and need not be a martingale.
+
+\subsection{Paths that switch}
+
+For active $i$, let $\Lambda_i(dx)$ be the subprobability of the observed prefix through block $i$ with a first switch at $i$.
+It includes survival through all earlier blocks and the probability $r$ of switching now.
+Given that prefix, let $F_{iu}(dy\mid x)$ be the continuation kernel with the mask mass \emph{fixed} at $u$ for subsequent reports.
+The trusted blocks still use the true nonzero light mass.
+Define
+\[
+ Q_{iu}(dx,dy)=\Lambda_i(dx)F_{iu}(dy\mid x),\qquad
+ Q_i=\sum_u\rho_{iu}Q_{iu}.
+\]
+In particular each $Q_{iu}$ has total mass $\Prb_K(\text{switch at }i)$ before multiplication by $\rho_{iu}$.
+For a signed array $D$ and law or subprobability $B'$ write
+$\suppnorm{D}{B'}=\sum D^2/B'$, on their common supporting space.
+A nonzero numerator at a zero denominator gives infinity.
+
+At a switch the prefix subdensity through the current block is bounded by
+\[
+ 64\eta\,\cD_{\le i}\ind_{\{k+j=2,\ j\ge1\}} .
+\]
+Indeed, combine \eqref{eq:incoming} with the genuine prefix likelihood bound $(1+b)^k$ against $\cD$, the factor $f_j\le(1+\eta)^j$ and $r\le2\eta$.
+The current trusted hit certifies the nonzero subtype.
+
+Let $l_i=\kappa(m_i+\sum_{j\le i}a_j)$ be the effort to this point.
+By \eqref{eq:poicross}, $\cD_{\le i}^2/C_{u,\le i}$ has total mass
+$\exp(l_i(1/N-u)^2/u)\le e^{l_i u}$ since $Nu\ge1$.
+After normalization its totals are independent Poisson counts of rate $1/(N^2u)$ per unit effort.
+For a switch there must be one hit before the current trusted block and one in it, or both in it.
+The two events together have unnormalized mass at most
+\[
+ e^{l_i u}\frac{z_i(l_i-z_i)+z_i^2/2}{N^4u^2}.
+\]
+Each future report uses its mask law in both numerator and denominator, leaving one copy of that law, which integrates to one.
+Future trusted blocks contribute at most $e^{(w_i-l_i)u}$ since $|1-(1+\eta)/(Nu)|\le1$.
+This yields
+\begin{align}
+ N\suppnorm{Q_{iu}}{c_u C_u/(100Nu)}
+ &\le409600\eta^2\frac{z_i w_i e^{w_i u}}{N^2 c_u u}
+ \le C_m\frac{B_i^*}{c_u M_i u e^{-w_i u}},\label{eq:oneu}\\
+ C_m&=409600\cdot16\cdot2\cdot9\kappa^2 .\notag
+\end{align}
+The switching supports at different times are disjoint on the \emph{observed count paths}.
+A positive trusted increment bringing the cumulative count to two can occur at most once.
+For a fixed switching time, different masses can produce the same path.
+Writing $B_u=c_u C_u/(100Nu)$, use $\midlaw\ge\sum_u B_u$ and pointwise Cauchy--Schwarz to get
+$Q_i^2/\midlaw\le\sum_u\rho_{iu}^2 Q_{iu}^2/B_u$.
+By \eqref{eq:alloc}, \eqref{eq:oneu} and \eqref{eq:maskprice},
+\begin{equation}\label{eq:Qprice}
+ N\left\|\sum_i Q_i\right\|_{\midlaw}^2
+ \le C_m \sum_{\mathrm{active}}\sum_u
+   \frac{\rho_{iu}^2 B_i^*}{c_u M_i u e^{-w_i u}}
+ = C_m\sum_{\mathrm{active}}\frac{B_i^*}{E_i}
+ \le C_m(1+8\kappa) I'.
+\end{equation}
+This is where the integral over scales in \eqref{eq:den} enters the lower bound.
+Even a very small mass of masks can be used by routing a corresponding fraction of the switches to it.
+
+\begin{proof}[Conclusion of the proof of \cref{thm:U}(i)]
+We have $\nulllaw-\midlaw=p[J(W-V)+\sum_i Q_i]$ and $\midlaw\ge pJ$.
+Squaring the three terms using \eqref{eq:Wprice}, \eqref{eq:Vprice} and \eqref{eq:Qprice} gives
+\begin{align*}
+ N\chi^2(\nulllaw\Vert\midlaw)
+ &\le3\big[\max(C_a,C_b,C_l)+C_v+C_m(1+8\kappa)\big]I'
+ \le 1.5\cdot10^{15} I'.
+\end{align*}
+Use the product identity for $1+\chi^2$ on this side, and additivity of relative entropy and Pinsker on the genuine side.
+Both comparisons are towards $\midlaw$.
+Consequently
+\[
+ \TV(\altlaw^{\otimes N},\nulllaw^{\otimes N})
+ \le \tfrac12\sqrt{\exp(1.5\cdot10^{15}I')-1}
+       +\sqrt{3\cdot10^{11}I'/2}<0.216 .
+\]
+This contradicts \cref{lem:extraction}, completing the proof.
+\end{proof}

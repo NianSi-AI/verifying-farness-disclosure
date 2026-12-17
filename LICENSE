@@ -1,0 +1,43 @@
+Scope
+=====
+
+The MIT License below applies to the original code under lean/ and scripts/,
+the workflow under .github/, the project configuration and README.md.
+Third-party dependencies retain their own licenses.
+
+The author's preprint files under paper/ (PDF and TeX) are licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+For attribution, cite Haoyu Wang, Verifying Distributional Farness as Data
+Become Public, preprint, 17 December 2026, and link to this repository and
+the license. Indicate changes when adapting the work.
+https://github.com/NianSi-AI/verifying-farness-disclosure
+
+These grants cover only rights held by the author. They do not relicense
+third-party works, fonts or other third-party material, or extend to any
+future journal version.
+
+MIT License
+===========
+
+Copyright (c) 2026 Haoyu Wang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

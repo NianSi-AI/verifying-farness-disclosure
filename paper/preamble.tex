@@ -1,0 +1,136 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.03in,top=1.02in,bottom=1.02in,headheight=22pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{libertinus}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{172F42}
+\definecolor{marine}{HTML}{18516E}
+\definecolor{seagreen}{HTML}{08675F}
+\definecolor{rust}{HTML}{A04530}
+\definecolor{slate}{HTML}{505E69}
+\usepackage[unicode,colorlinks,linkcolor=marine,citecolor=seagreen,urlcolor=marine,
+  pdftitle={Verifying Distributional Farness as Data Become Public},
+  pdfauthor={Haoyu Wang},pdfsubject={Minimax testing with staged disclosure and unauthenticated data}]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{bookmark}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex minus .3ex}{.9ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .6ex minus .2ex}{.55ex}
+\setlist{topsep=4pt,partopsep=0pt,itemsep=2pt,parsep=1pt,leftmargin=1.6em}
+\captionsetup{font=small,labelfont=bf,labelsep=period,margin=.018\linewidth}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{Verifying distributional farness as data become public}}
+\fancyhead[R]{\small\color{slate}\thepage}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\color{slate!50}\hrule width\headwidth height\headrulewidth\vskip-\headrulewidth}
+\setlength{\parindent}{1.16em}
+\setlength{\parskip}{1.4pt plus .4pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\newtheoremstyle{result}{6pt}{6pt}{\itshape}{}{\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Poi}{Poi}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\altlaw}{{\mathsf P}_{1}}
+\newcommand{\midlaw}{{\mathsf P}_{\circ}}
+\newcommand{\nulllaw}{{\mathsf P}_{0}}
+\newcommand{\pilLoss}{\mathcal L_{\rm pil}}
+\newcommand{\trLoss}{\mathcal L_{\rm tr}}
+\newcommand{\cH}{\mathsf H}
+\newcommand{\cM}{\mathsf M}
+\newcommand{\cD}{\mathsf D}
+\newcommand{\cL}{\mathsf L}
+\newcommand{\cC}{\mathsf C}
+\newcommand{\cU}{\mathsf U}
+\newcommand{\cS}{\mathsf S}
+\newcommand{\cV}{\mathsf V}
+\newcommand{\tri}[1]{#1_{\cU}#1_{\cS}#1_{\cV}}
+\newcommand{\suppnorm}[2]{\lVert #1\rVert_{#2}^{2}}
+\newcommand{\rate}{b_n}
+\newcommand{\llog}{\ell}
+\newcommand{\prose}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\src}[2]{\href{#1}{#2}}
+\newcommand{\axref}[2]{\href{https://arxiv.org/pdf/#1}{arXiv:#1}\,#2}
+\newcommand{\ecref}[3]{\href{https://eccc.weizmann.ac.il/report/#1/#2/download/}{ECCC TR#3-#2}}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\good}{\mathcal E}
+\newcommand{\hbf}[1]{\textbf{\color{ink}#1}}
+
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\clip}{clip}
+\newcommand{\scI}{\mathcal I}
+\newcommand{\scM}{\mathcal M}
+\newcommand{\qmu}{q_\mu}
+\newcommand{\wtest}{\mathcal W}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\xs}{\mathsf x}
+\newcommand{\op}{\mathsf p}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\bmu}{b_n}
+\newcommand{\gmu}{g_n}
+\newcommand{\rbar}{\overline r}
+\newcommand{\nplus}{n_+}
+\newcommand{\sk}{\mathsf k}
+\newcommand{\tpm}{\widehat{\mu}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\rednote}[1]{\textbf{\color{rust}#1}}
+\newcommand{\dTV}{\mathrm{TV}}
+\newcommand{\osc}{\mathrm{osc}}
+\newcommand{\varphiK}{\phi}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sans}[1]{{\sffamily #1}}
+
+\newcommand{\regI}{\scI_{\rm reg}}
+\newcommand{\tailI}{\scI_{\rm tail}}
+\newcommand{\fullI}{\scI_{\rm full}}
+\newcommand{\dstar}{d_{\rm min}}
+\newcommand{\lstar}{\mathcal L}
+\newcommand{\rcost}{\mathcal R}
+\newcommand{\tcost}{\mathcal T}
+\newcommand{\hsf}{\mathsf h}
+\newcommand{\mstate}{\mathsf M}
+\newcommand{\ol}{\overline}
+\newcommand{\nb}{n_{\rm b}}
+\newcommand{\gc}{\mathsf G}
+\newcommand{\bac}{\mathbf b}

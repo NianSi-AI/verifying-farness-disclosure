@@ -1,0 +1,43 @@
+\section{Support of an optimal measure}\label{app:design}
+
+For a schedule with $p$ distinct effective lengths, $\scI_{p+1}=\scI_\infty$.
+We give the support argument, including the effect of the cap $\eps^2$.
+
+Let $k_1<\cdots<k_p$ be the distinct effective lengths with positive multiplicities $a_i$.
+Put $b_i=k_i/n$, $C_i=a_i\eps^4 k_i^2/n^2$ and $f_i(u)=\phi(k_i u)$.
+The ratio before capping in \eqref{eq:I} is increasing in $k$.
+Consequently
+\begin{equation}\label{eq:prefixdesign}
+ \scI_\infty=\min_{0\le r\le p}
+ \left(T_r+\eps^2\sum_{i>r}a_i\right),\qquad
+ T_r=\inf_{\|\mu\|\le1}\sum_{i\le r}\frac{C_i}{b_i+\int f_i\,d\mu}.
+\end{equation}
+The empty sum is zero.
+The same prefix rule holds with a cap on the number of atoms.
+At $r>0$ the unrestricted $T_r$ is a diagonal instance of A-optimal design with baseline information.
+The following derivative argument is the standard sensitivity criterion specialized to this case, cf.~\cite[pp.~726--727]{HJM}.
+
+All $f_i$ increase up to $1/k_r$ and decrease beyond $1/k_1$.
+It suffices to optimize over probabilities on $[1/k_r,1/k_1]$.
+Compactness of the convex hull of the curve gives an optimizer, and strict convexity gives a unique vector $M_i=b_i+\int f_i\,d\mu$ at optimum.
+Then
+\begin{equation}\label{eq:designdual}
+ T_r=\max_{z_i\ge0}
+ \left\{\sum_{i\le r}(2\sqrt{C_i}z_i-b_i z_i^2)
+      -\max_{u>0}\sum_{i\le r}z_i^2 f_i(u)\right\}.
+\end{equation}
+Indeed $C_i/M_i\ge2\sqrt{C_i}z_i-M_i z_i^2$.
+For equality set $z_i=\sqrt{C_i}/M_i$ at optimum and put $S(u)=\sum z_i^2 f_i(u)$.
+The derivative toward a point mass at $u$ is $\int S\,d\mu-S(u)$.
+Its nonnegativity shows that the optimizing measure is supported on the global maxima of $S$.
+Conversely this condition with the indicated $z$ certifies optimality.
+
+For $r\ge1$ every optimizer for $T_r$ uses at most $r$ atoms.
+The derivative $S'$ is a nonzero sum of $r$ exponentials with affine coefficients, hence has at most $2r-1$ distinct zeros.
+To see this multiply by $e^{k_1u}$, differentiate twice to remove the first term, and use induction and Rolle's theorem.
+Every additional maximum needs an intervening minimum.
+The full capped problem requires only existence.
+Choosing one optimizer on a minimizing prefix in \eqref{eq:prefixdesign} proves the claim, with the zero measure available for the empty prefix.
+
+Braess and Dette~\cite[Examples~3.2 and~4.3]{BD} exhibit support growth for this exponential shape.
+\Cref{cor:many} also separates two testing thresholds.

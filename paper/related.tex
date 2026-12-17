@@ -1,0 +1,169 @@
+\section{Prior results and the scope of the reduction}\label{sec:related}
+
+\subsection{Verification and classification}
+
+Goldreich, Herman and Rothblum~\cite[Definition~2.3 and Protocol~3.1]{GHR}
+study verification of farness with separate prover and verifier samples.
+Their verifier can hide the source of a challenge.
+For a strict TV gap, $t=\Omega(\eps^{-2})$ and $u=\Omega(n/(\eps^2\sqrt t))$ with $t\le u$, their Theorems~1.4 and~4.3 give $\widetilde O(u/\eps^2)$ honest samples and $O(t\log n)$ communication.
+Their Theorem~1.4 also bounds the prover's message by a constant number of bits.
+We allow the entire history to be sent.
+Transmitting the honest samples and simulating the interaction already appears in Herman and Rothblum~\cite[Claim~4.4]{HR}.
+Giving the honest prover the two laws is a different access model, used for example in Canonne et al.~\cite[Corollary~4.8]{CPS} for constant tolerant thresholds with $\eps_1<\eps_2^2$.
+
+\prose{The unrestricted upper rates for one archive}
+The ordinary term $A$ is the two-sample threshold of Chan et al.~\cite[Theorem~1]{CDVV} with $\ell_1$ separation $2\eps$.
+Trusted unequal sample sizes are also studied in~\cite{BV,DK}.
+Huang and Meyn~\cite[Theorems~III.1 and IV.1--2]{HM} obtain a training--test product condition for consistency at fixed separation with bounded coordinate masses.
+In the unrestricted case the upper rate $B$ follows from the classifier of Gerber, Han and Polyanskiy~\cite[Proposition~2]{GHP}.
+Indeed if $m\le R$, then $B\le A$.
+If $m>R$ and $B$ is large, both $\eps^4m^3/n^2$ and $\eps^4m^2/n$ are large.
+Use independent Poisson training sizes of mean $m/2$ per source, giving up on overflow at cost at most $2\exp[-m(\log2-1/2)]$.
+At a sufficiently small constant error probability the classifier produces a set with signed gap $\gtrsim\sqrt{\bmu(m)}$.
+The verifier can check a set submitted before any challenges on the $t$ hidden pairs by bounded summation.
+Under equality the check is valid conditional on every submitted set.
+Our proof of the general upper bound has the additional tasks of handling many arrival sizes, a single unknown profile, and data-dependent choices among the sizes.
+
+\prose{What a direct likelihood-free lower bound gives}
+Apply the simulation of Goldreich, Herman and Rothblum~\cite[Section~4.2, step~2]{GHR} to a verifier with $R$ pairs that first discloses $h$ of them.
+In likelihood-free hypothesis testing (LFHT), labelled observations from $P,Q$ accompany observations from $Z\in\{P,Q\}$ at $\TV(P,Q)\ge\eps$.
+Use $m+R$ observations from $P$ for the first source in all three blocks.
+Use $m$ from $Q$ for the second history and $R$ from $Z$ for the second archive and blind sample.
+When $Z=Q$ this is the honest alternative.
+When $Z=P$ the history is independent of the trusted data.
+Conditioning on that history and simulating the honest code is a legal choice at equality.
+
+Enlarging the smaller training sample to $m+R$ gives the necessary condition
+\begin{equation}\label{eq:relax}
+ R\,\bmu(m+R)\gtrsim1
+\end{equation}
+in the range of the discrete LFHT bounds.
+The necessary direction is stated in Gerber and Polyanskiy~\cite[Theorem~2]{GP}.
+In their notation, take training size $m+R$, test size $R$ and alphabet size $n$.
+The corrected constant-error table in~\cite[footnote~1 and Table~2]{GHP} gives $R\eps^2\gtrsim1$ and
+$R\min\{(m+R)^2/n,m+R\}\gtrsim n/\eps^4$.
+The asymmetric mapping $(m+R,m,R)$ still has $m+R$ in the product constraint of Kumar, Pote and Scarlett~\cite[Eq.~(3)]{KPS}, which assumes $n\ge10$ and $\eps\le1/8$.
+Their Section~5 gives a converse up to constants.
+
+If $h\le ct$, \eqref{eq:relax} gives $(1+c)F\gtrsim1$ since $\bmu(m+R)\le4\max\{\bmu(m),\bmu(R)\}$.
+For $m=O(R)$ one can pool the honest data and apply ordinary testing, and $t=0$ reduces to ordinary testing by \cref{lem:causal}.
+The gap occurs for $t\ll h$ and $R\ll m$, as in \eqref{eq:stress} where $R\bmu(m+R)$ diverges but $F\to0$.
+The simulation needs $R$ draws from $Z$ because the second public sample also comes from $Z$.
+
+\subsection{Conditioning on a single archive}\label{sec:conditional}
+
+We adapt the likelihood comparison of Kumar, Pote and Scarlett~\cite[Lemmas~9--11]{KPS} to obtain a stronger partial converse.
+Suppose $0<R\le m$ and $w=64(m+R)\le N=\lfloor n/2\rfloor$.
+Verification is infeasible even with two levels on both sides if
+\[
+ \frac{\eps^4(m+R)}{n^2}\big[h^2+t(m+R)\big]
+\]
+is sufficiently small. In particular, this covers $R\le m=o(n)$ with $B+H\to0$.
+
+\prose{The cost of matching a public prefix}
+Independently for each of $N$ disjoint letter pairs, choose a heavy pair of raw mass $1/w$ with probability $\pi=w/(100N)$ and a light one of mass $1/N$ otherwise.
+Split the mass equally between endpoints except on light pairs under the alternative.
+There use proportions $(1\pm b)/2$ in random order, $b=2\eps$, and reverse the order in the second source.
+The order is fixed across blocks. Give any unused letter mass zero and divide by the total mass $T\ge1$.
+The expected raw heavy mass is $1/100$, so with probability at least $0.98$ it is at most $1/2$.
+Then the light pairs carry at least half the normalized mass, giving separation at least $\eps$.
+
+Reverse the second source's endpoints and use the Poisson experiment of \cref{lem:extraction}.
+For one letter pair let $x,y,z$ be the two endpoint counts in the archive, history and blind sample, with efforts $(\tau_X,\tau_Y,\tau_Z)=64(h,m,t)$.
+Write $D,C$ for the independent fair count laws on a light and a heavy pair, respectively.
+Thus in block $i$ each endpoint has mean $\tau_i/(2N)$ under $D$ and $\tau_i/(2w)$ under $C$.
+For $v=(v_+,v_-)$ write $|v|=v_++v_-$ and put
+\[
+ \psi(v)=\tfrac12\big[(1+b)^{v_+}(1-b)^{v_-}+(1-b)^{v_+}(1+b)^{v_-}\big].
+\]
+The genuine light density relative to $D$ is $\psi(x+y+z)$.
+At equality the prover knows the types. It simulates heavy counts faithfully and draws each light history from the alternative conditional on $x$.
+This divides the joint density $\psi(x+y)$ by the marginal $\psi(x)>0$.
+The archive and blind sample retain their true fair laws, so the fabricated light density is $\psi(x+y)/\psi(x)$.
+Subtracting gives
+\[
+ \big[\psi(x+y+z)-\psi(x+y)\big]
+   +\frac{\psi(x+y)}{\psi(x)}\big[\psi(x)-1\big].
+\]
+The second term is the cost of keeping the actual archive.
+Let $r=|x|+|y|+|z|$. The even expansion gives $|\psi(v)-1|\le b^2 2^{|v|}$.
+The ratio is a posterior average of sign likelihoods, bounded by $(1+b)^{|y|}$.
+Since $\psi(v)=1$ for $|v|\le1$, the absolute difference is at most $3b^2 2^r$ and vanishes outside
+\[
+ \{|x|\ge2\}\ \cup\ \{|z|\ge1,\ r\ge2\}.
+\]
+
+Let $\altlaw,\nulllaw$ be the genuine and fabricated row laws after mixing the types.
+We have $\nulllaw\ge\pi C$.
+For one count with means $a,c>0$ under $D,C$, the weight $4^j\Poi(a)(j)^2/\Poi(c)(j)$ equals $e^{c-2a}(4a^2/c)^j/j!$.
+Thus $4^r D^2/C$ has total mass $\exp(1-2w/N+4w^2/N^2)\le e^3$.
+After normalization the block totals are independent Poisson variables of means $\xi_i=4\tau_i w/N^2$.
+Bounding the two indicators by $\binom{|x|}{2}$ and $|z|(r-1)$ and taking factorial moments gives
+\[
+ N\chi^2(\altlaw\Vert\nulllaw)
+ \le \frac{9N b^4 e^3}{\pi}
+        \left(\frac{\xi_X^2}{2}+\xi_Z\sum_i\xi_i\right)
+ \lesssim \frac{\eps^4(m+R)}{n^2}\big[h^2+t(m+R)\big].
+\]
+The expression on the right is at most $2H+4B$ since $h\le R\le m<n$.
+Since $1+\chi^2$ multiplies over independent rows, a sufficiently small bound makes the product TV less than $0.30$, contradicting \cref{lem:extraction} under feasibility.
+Zero-length blocks can be omitted. If $t=0$, discard the history by \cref{lem:causal} and project the comparison onto the archive.
+
+\prose{Where the comparison stops}
+At fixed $\eps$, let $h\asymp n^{11/20}$, $m\asymp n^{4/5}$ and $t\asymp n^{3/10}$.
+Then $R\bmu(m+R)\asymp n^{3/20}$, yet $B+H\asymp n^{-1/10}$, so conditioning settles a case left open by \eqref{eq:relax}.
+Three difficulties remain.
+On the two-level slice in \cref{sec:problem} with $0<\gamma<1/2$, we have $1\ll H\ll\ell(B)$ in the sense that $H\to\infty$ and $H/\ell(B)\to0$.
+The archive term above diverges, whereas \cref{thm:levels} still gives infeasibility.
+For $m\gg n$, as in \eqref{eq:stress}, the assumption $w\le N$ fails and a report can reveal the true types.
+Finally, redrawing a whole history after each release could change earlier reports.
+The construction in \cref{sec:lower} handles all three difficulties while using one common measure.
+
+\subsection{Profiles and prior constructions}
+
+Paninski's paired signs~\cite[proof of Theorem~4]{Pan}, posterior sign mixtures~\cite[Propositions~13--15]{GP}, and the light and heavy priors of~\cite[Appendix~D]{GHP} are close predecessors.
+For the single-level case the second-moment method in~\cite[Appendix~D.1, Eqs.~(D.2)--(D.3)]{GHP} already supplies the main comparison of genuine and fair test labels.
+The paired signs, common normalization, Poisson counts and heavy denominator in \cref{sec:conditional} all occur in~\cite[Section~5.1]{KPS}.
+After endpoint reversal their Lemma~9 already gives the light comparison for removing only the final trusted bias.
+Black and Ye~\cite[Definition~6.20]{BY} use two heavy types in a model with queries that reveal sample provenance.
+Here the prover must preserve earlier reports and the true law of each trusted block.
+
+Lam-Weil, Carpentier and Sriperumbudur~\cite[Eq.~(7) and Proposition~5]{LCS} use an independent absence filter in local minimax closeness testing.
+Their rates involve exponentially damped frequency sums under a reference-profile restriction on trusted samples.
+The kernel $\phi$ also appears in the efficiency curves of classical optimal design.
+We specify this connection in \cref{app:design}.
+
+\subsection{Strategic comparison, reuse and betting}
+
+\prose{Comparison of information}
+The randomization viewpoint is classical~\cite{BW,LC}.
+For one archive, let $z=(u,v)$ denote the verifier's realized data.
+Fix finite priors on alternatives and on equality laws.
+Let $P_*(z,s)$ be the honest joint law and $Q_*(z,d)$ the law under equality with the dishonest signal $d=(\theta,u)$, where $\theta$ is the null assignment.
+The relevant prior comparison at equal prices is
+\[
+ \min_K \TV(P_*,Q_*K),\qquad
+ (Q_*K)(z,s)=\sum_d Q_*(z,d)K(s\mid d).
+\]
+Taking $z$ as the state and the second player's signal constant in Gensbittel, P\k{e}ski and Renault~\cite[Theorem~1, Eq.~(2)]{GPR} gives exactly twice this value in their $\ell_1$ convention.
+Their comparison permits different state marginals.
+A transition of the verifier's data alone could ignore the timing restriction entirely.
+The general comparison theorem leaves open the construction of an inexpensive causal kernel for the present priors.
+
+\prose{Adaptivity}
+In reusable holdout problems~\cite[Theorems~13, 25 and~27]{DFH}, a mechanism restricts the information released about a protected sample.
+Here every letter and source label of a released block becomes public.
+In learning from untrusted data~\cite[Definition~1.2]{CSV} a positive fraction of genuine samples remains in the untrusted set.
+Here no such fraction is required under the null.
+Fawzi et al.~\cite[Section~6]{SEQ} study sequential identity and closeness testing on genuine data.
+Our schedule changes what an honest prover knows when a report is due and what a dishonest prover can have observed.
+
+\prose{Betting and prediction}
+The linear betting strategy in \cref{sec:upper} uses established ideas from sequential two-sample testing and predictive differences~\cite{SR,PR}.
+A related exponential bound for a conditionally symmetric statistic follows from de la Pe\~na, Klass and Lai~\cite[Lemma~1.4]{DPLS}.
+The clipped ratio of empirical moments has direct precedents in~\cite[Appendix~B.3]{WR} and~\cite[Algorithm~5]{KERN}, the latter including the unit term in the denominator.
+Its fixed-pilot error rate is also a one-dimensional instance of Koren and Levy~\cite[Theorem~1]{KL}.
+Ramdas~\cite[Theorems~6.1, 9.1 and~10.2]{LOG} studies predictable allocation and optimal logarithmic growth for two-sample tests.
+An oracle log-growth formula at fixed laws leaves the cost of training from limited observations undetermined.
+Even a logarithmic cumulative penalty can exceed the entire signal at our boundary.
+We will use a fresh-pair pilot at each potential scale and control the sum of the losses under selection.

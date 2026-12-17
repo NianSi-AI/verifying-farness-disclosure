@@ -1,0 +1,27 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ tr/.style={draw=marine,fill=marine!9,rounded corners=1pt,minimum width=2.12cm,minimum height=.65cm},
+ pr/.style={draw=rust,fill=rust!6,rounded corners=1pt,minimum width=2.12cm,minimum height=.65cm}]
+\draw[->,slate] (0,-.51)--(11.8,-.51) node[right] {time};
+\node[anchor=east,text=slate] at (-.08,1.60) {Private};
+\node[anchor=east,text=slate] at (-.08,.24) {Public};
+\node[tr] (t0) at (1.12,.24) {Release $Y_1$};
+\node[pr] (p1) at (3.42,1.60) {Obtain $X_2$};
+\node[tr] (t1) at (5.72,.24) {Release $Y_2$};
+\node[pr] (p2) at (8.02,1.60) {Obtain $X_3$};
+\node[tr] (t2) at (10.32,.24) {Release $Y_3$};
+\draw[-{Stealth[length=4pt]},slate] (t0.north) -- (p1.west);
+\draw[-{Stealth[length=4pt]},slate] (t1.north) -- (p2.west);
+\draw[-{Stealth[length=4pt]},rust,thick] (p1.south)--(3.42,.24)node[right,pos=.49,font=\footnotesize,text=rust]{commit};
+\draw[-{Stealth[length=4pt]},rust,thick] (p2.south)--(8.02,.24)node[right,pos=.49,font=\footnotesize,text=rust]{commit};
+\fill[rust] (3.42,.24) circle(1.5pt) (8.02,.24) circle(1.5pt);
+\draw[-{Stealth[length=4pt]},slate] (3.42,.24)--(t1.west);
+\draw[-{Stealth[length=4pt]},slate] (8.02,.24)--(t2.west);
+\end{tikzpicture}
+\caption{Three trusted blocks, all held by the verifier from the start.
+The report before the archive $Y_1$ is empty.
+The prover commits to $X_2$ before seeing $Y_2$ and may only append $X_3$ afterwards.
+The verifier may use $Y_3$ privately for the final check.}
+\label{fig:timing}
+\end{figure}

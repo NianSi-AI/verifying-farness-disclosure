@@ -1,0 +1,283 @@
+\section{One verifier for all profiles}\label{sec:upper}
+
+We prove \cref{thm:adaptive}, including the sufficiency assertion in \cref{thm:U}.
+The proof controls the performance of each potential training prefix before any rule chooses which prefixes to use.
+
+\subsection{A single capital process}
+
+The verifier asks for each newly available private increment before releasing the next trusted observation.
+It sends no further information.
+Reject malformed reports.
+For $R=0$ never confirm.
+For $R>0$ use the dyadic scales $K=R,2R,4R,\ldots$ of \cref{cor:root}.
+A trusted pair belongs to the scale $K$ with $K\le\max(R,m_j)<2K$.
+The verifier uses two training samples, with two scores from each.
+\begin{itemize}
+\item The \emph{trusted} scores ignore the reports.
+Use the first $\lfloor R/2\rfloor$ trusted pairs for preparation at scale $R$ and the remaining $\lceil R/2\rceil$ for evaluation, irrespective of their assigned scales.
+\item The \emph{history} scores use each scale $K\ge2R$ when it occurs.
+Prepare from the first $K$ reported pairs, which must already have arrived.
+Evaluate on every trusted pair assigned to that scale.
+All other history scores are idle at this step.
+\end{itemize}
+Skip any scale $K<20$.
+Preparation uses $k=\lfloor K/4\rfloor\ge K/5$ pairs for training and the next $k$ for validation.
+We call the validation sample the pilot.
+The slices are disjoint within a scale.
+A prefix can be reused at another scale.
+
+From each training pair choose one source independently and uniformly.
+Keep the chosen letter and its sign, positive for $P$ and negative for $Q$.
+These observations are independent with letter probabilities $p_x=r_x/2$, where
+\[
+ r_x=P_x+Q_x,\qquad d_x=P_x-Q_x .
+\]
+Given a letter of positive mass, its sign has mean $d_x/r_x$.
+Construct two scores $Z\in[-1,1]^n$ from these observations.
+\begin{enumerate}[label=(\roman*)]
+\item The regular score at $x$ is the average of all signs at $x$, zero if there are none.
+\item The filtered score uses two consecutive slices of length $l=\lfloor k/2\rfloor$.
+Keep the last sign at $x$ in the first slice if $x$ occurs there and is absent in the second.
+Set the score to zero otherwise.
+\end{enumerate}
+The verifier stores only observed letters, assigning each new label a fresh index by equality comparisons.
+A letter absent from the training data receives score zero under both rules.
+On a pair $(X,Y)$ let $D=Z_X-Z_Y$.
+Use the same $k$ raw pilot pairs for both empirical moments $\widehat L=k^{-1}\sum D$ and $\widehat U=k^{-1}\sum D^2$.
+Set
+\begin{equation}\label{eq:pilot}
+ b=\clip_{[-1/2,1/2]}\frac{\widehat L}{\widehat U+1/k}.
+\end{equation}
+Here clipping is Euclidean projection onto an interval.
+For an idle score use $b=0$.
+At step $j$ form the average over all four positions, including any that are idle, and update the capital by
+\begin{equation}\label{eq:capital}
+ X_j=\frac1{d}\sum_{\ell=1}^{d} b_{j\ell}D_{j\ell},\qquad
+ W_j=W_{j-1}(1+X_j/4),\qquad W_0=1,\quad d=4 .
+\end{equation}
+Confirm if $W_R\ge16$.
+The same analysis works for confirmation at the first crossing.
+In that case complete the data path for the analysis.
+
+\prose{Size}
+Condition on the past just before each trusted observation, including all choices of scores and weights.
+Each $D_{j\ell}$ has mean zero at equality because the next two letters have the same conditional law.
+Since $|X_j|\le1$, the capital is a positive martingale against every causal prover.
+Markov's inequality gives size at most $1/16$.
+For the crossing version apply the same argument to the stopped process.
+One filtration suffices even when the two training samples share earlier data or the same pair is evaluated several ways.
+
+\subsection{What the pilot costs}
+
+For a fixed score consider a fresh pair from $P,Q$.
+Write
+\[
+ L=\E D,\qquad U=\E D^2,\qquad
+ g(c)=cL-c^2 U/2,\qquad
+ g^\star=\max_{|c|\le1/2}g(c),\qquad
+ r=g^\star-g(b).
+\]
+The maximum includes $c=0$, so $g^\star\ge0$.
+The pilot loss $r$ is also nonnegative.
+In the next lemma the training prefix is fixed in advance.
+
+\begin{lemma}[Pilot error]\label{lem:pilot}
+For an independent pilot of length $k\ge1$,
+\[
+                         \E[r\mid Z]\le9/k .
+\]
+\end{lemma}
+\begin{proof}
+For an optimizer $c_*$ the first-order inequality gives $r\ge U(b-c_*)^2/2$.
+The weight $b$ maximizes $c\widehat L-c^2\widehat U/2-c^2/(2k)$ on the interval.
+Subtract the value at $c_*$ and let $A_0=|\widehat L-L|+|\widehat U-U|/2$.
+For $U>0$,
+\[
+ r\le A_0|b-c_*|+\frac1{8k}
+ \le\frac r2+\frac{A_0^2}{U}+\frac1{8k}.
+\]
+Using $\E D^4\le4U$ gives $\E[A_0^2\mid Z]\le4U/k$ without any independence between the two empirical moments.
+Hence $\E[r\mid Z]\le (8+1/4)/k$. If $U=0$ then $r=0$.
+\end{proof}
+
+\subsection{A bound before selecting the scale}
+
+In analysing a fixed alternative let $\nplus$ be the number of letters with $r_x>0$ and $\gamma=n/\nplus$.
+Omit zero coordinates from ratios involving $r_x$.
+For each distinct positive value $v$ of $r_x$ except the smallest, put mass $\sum_{x:r_x=v}r_x/2$ at $v/128$.
+This defines one measure $\nu\in\scM_{s-1}$ for \emph{all} scales.
+Neither $\nu$ nor the choice of a score in the following lemma is needed by the verifier.
+
+\begin{lemma}[Positive shortfall]\label{lem:short}
+Let $c_*'=1/(65536\cdot23040)$.
+For each potential scale $K\ge20$ one of its two scores, chosen as a function of the laws and $K$ alone, satisfies
+\begin{equation}\label{eq:AS}
+ \E\big[(c_*'q_\nu(K)-g^\star)_+\big]\le 1/K .
+\end{equation}
+\end{lemma}
+
+Write $\bar L=\E L$ at the scale under consideration.
+We will give numbers $0<a\le1$ and $B_0\ge0$ such that
+\begin{align}
+ a\bar L&\ge q_\nu(K)/23040,\qquad a B_0\le90\bar L,\nonumber\\
+ \Prb\{L<\bar L/2\ \text{or}\ U>32(\bar L+B_0)\}
+ &\le 2000/(K a\bar L).
+ \label{eq:AS1}
+\end{align}
+On the complementary event, comparing with $c=a/16384$ gives $g^\star\ge a\bar L/65536$.
+The shortfall vanishes there, and elsewhere is at most $a\bar L/65536$.
+Thus \eqref{eq:AS1} implies the lemma.
+
+\prose{Regular score}
+Let $C_x$ count occurrences of letter $x$ in the $k$ training observations, $I_x=\ind_{\{C_x>0\}}$, $\rho_x=\E I_x$, and
+\[
+ M=\sum_x d_x^2 I_x/r_x .
+\]
+Given the counts, the sign averages on distinct observed letters are independent.
+Thus $\E[L\mid C]=M$ and
+\begin{equation}\label{eq:mean}
+ \rho_x\ge\frac{kp_x}{1+kp_x},\qquad
+ \bar L=\sum_x d_x^2\rho_x/r_x\ge\frac{2\eps^2}{1+n/k}.
+\end{equation}
+The last inequality is Cauchy--Schwarz with $\sum |d_x|\ge2\eps$.
+For different categories, functions of their multinomial counts monotone in the same direction have nonpositive covariance.
+Indeed given $C_x=c$, the count $C_y$ is binomial with $k-c$ trials and a fixed success probability.
+The conditional expectation of an increasing function of $C_y$ decreases with $c$.
+Taking two independent copies of $C_x$ proves the covariance inequality.
+The decreasing case follows by negating both functions.
+Degenerate counts contribute zero covariance.
+
+Since $r_x(1-\rho_x)\le2/k$, we have $\Var M\le2\bar L/k$.
+Also, with a truncated inverse taken as zero at count zero,
+\begin{equation}\label{eq:inverse}
+ r_x\E[I_x/C_x]\le8\rho_x/k .
+\end{equation}
+For $kp_x\le1$ use $r_x\le2/k$.
+Otherwise $\rho_x\ge1/2$ and summing the binomial series gives
+$\E[1/(C_x+1)]\le1/((k+1)p_x)$.
+Use $1/c\le2/(c+1)$ at positive counts.
+Conditional variance and \eqref{eq:inverse} yield $\Var L\le10\bar L/k$.
+
+If $K<n$ and $\sum_{k r_x\ge1}|d_x|\ge\eps$, use this regular score.
+On the displayed set $\rho_x\ge1/3$, so $\bar L\ge\eps^2/6$.
+Take $a=\eps^2$ and $B_0=1$.
+Then $q_\nu(K)\le\eps^4$, $U\le4$, and Chebyshev's inequality proves \eqref{eq:AS1}.
+
+For $K\ge n$, take $a=\min(1,\eps^2 K/n)$ and $B_0=n/k$.
+Now $\bar L\ge\eps^2/3$ by \eqref{eq:mean}, $aB_0\le5\eps^2$ and $q_\nu(K)\le a\eps^2$.
+To obtain a sufficiently small upper tail for $U$, put
+\[
+ \xi_x=Z_x-I_x d_x/r_x,\qquad T=\sum_x r_x\xi_x^2,\qquad
+ D_0=\sum_x r_x/(C_x+1).
+\]
+The squared-difference inequality gives $U\le4M+4T$.
+Also $\E[T\mid C]\le2D_0$ and $\E D_0\le2B_0$.
+By the binomial series
+\[
+ \E\frac{1}{(C_x+1)^2}
+ \le2\E\frac{1}{(C_x+1)(C_x+2)}
+ \le\frac{2}{(k+1)(k+2)p_x^2}.
+\]
+Thus $\Var D_0\le8n/k^2$ by the covariance bound.
+At positive count $c$ the fourth central moment of a sign average is at most $16/c^2$.
+Indeed the fourth moment of the centered sum is at most $16c+3c(c-1)$ by independence.
+Using $1/c\le2/(c+1)$ for $c>0$ and the last binomial estimate gives $\E\Var(T\mid C)\le512 n/k^2$.
+Center $T$ conditionally and use $\E[T\mid C]\le2D_0$ to obtain
+\[
+ U-4\bar L-16B_0\le4(M-\bar L)+4(T-\E[T\mid C])+8(D_0-\E D_0).
+\]
+Bound the positive part by the sum of the three absolute values and square to get
+\begin{align*}
+ \E[(U-4\bar L-16B_0)_+^2]
+ &\le48\{\Var M+4\Var D_0+\E\Var(T\mid C)\}\\
+ &\le27000(\bar L+B_0)/k .
+\end{align*}
+Together with $\Var L\le10\bar L/k$ this gives \eqref{eq:AS1}, since $5(40+27000/256)<2000$.
+
+\prose{Filtered score}
+It remains to consider $K<n$ with $\sum_{kr_x<1}|d_x|\ge\eps$.
+Set $y_x=Kr_x$,
+\[
+ B_0=\sum_x r_x y_x e^{-y_x/128},\qquad
+ f=K/n+B_0,\qquad a=\frac{\eps^2 K}{nf}.
+\]
+The selection probability $h_x=(1-p_x)^l[1-(1-p_x)^l]$ satisfies
+\[
+ h_x\le\min(y_x,e^{-y_x/30}),\qquad
+ h_x\ge k r_x/18\quad(kr_x\le1).
+\]
+Indeed $K/15\le l\le k/2$ and $l\ge k/3$.
+Use $1-(1-p_x)^l\ge lp_x/(1+lp_x)$ and $(1-p_x)^l\ge1-lp_x$ for the lower bound.
+Both $h_x$ and $y_x h_x$ are bounded by $2 y_x e^{-y_x/128}$.
+Selection indicators for distinct letters have nonpositive covariance, by applying the multinomial covariance bound separately to hits in the first slice and absences in the second.
+Conditional on the letter sequence, distinct selected labels have independent signs.
+The conditional expected contributions to $L$ are the indicators times $d_x^2/r_x\ge0$.
+Thus with $W=\sum_x r_x Z_x^2$,
+\begin{align*}
+ U&\le2W,\qquad \E W\le2B_0,\qquad
+ \max(\Var W,\Var L)\le\sum_x r_x^2h_x\le2B_0/K,\\
+ \bar L&=\sum_x d_x^2 h_x/r_x\ge\gamma\eps^2 K/(90n).
+\end{align*}
+The last bound uses Cauchy--Schwarz on at most $\nplus$ small letters.
+The smallest level is at most $2/\nplus$.
+Its contribution to $B_0$ is at most $4K/\nplus$ and all other levels together contribute exactly $256\int\phi(Ku)\,d\nu(u)$.
+In particular $f\le256\gamma D_\nu(K)$.
+It follows that $a\bar L\ge q_\nu(K)/23040$ and $aB_0\le90\bar L$.
+The two bad probabilities in \eqref{eq:AS1} are bounded respectively by
+\[
+ \frac{8B_0}{K\bar L^2}\le\frac{720}{Ka\bar L},
+ \qquad
+ \frac{2B_0}{K(16\bar L+14B_0)^2}\le\frac{1}{K\bar L}.
+\]
+This proves \cref{lem:short}.
+
+\subsection{Selection and accumulation}
+
+Generate the independent training coins on every potential prefix, including those never reached.
+One can also extend an honest schedule after early confirmation.
+At each private scale there are at most $R$ actual evaluations.
+The same holds at the trusted scale.
+Write $\trLoss$ for the total shortfall in \eqref{eq:AS} over actual evaluations of the analytically chosen scores, and $\pilLoss$ for the sum of the pilot losses $r$ over all evaluations of both scores.
+Without conditioning on the schedule,
+\begin{equation}\label{eq:loss}
+ \E\trLoss\le\sum_{K\ge20} R/K\le2,\qquad
+ \E\pilLoss\le2\sum_{K\ge20}9R/k\le180,
+\end{equation}
+where the sums run over the dyadic scales.
+Each potential score costs at most $R$ times its nonnegative loss, even if its performance influences how long the schedule stays at that scale.
+
+Write $\Gamma$ for the total of all oracle gains $g^\star$, including zeros on idle positions.
+The rounded objective for the common $\nu$ is at least $\scI_s/4$.
+The trusted half provides at least half the required base evaluations.
+Scales below 20 cost at most 20 in total, since any such scale requires $R<20$.
+Hence
+\[
+                \Gamma\ge c_*'(\scI_s/8-20)-\trLoss .
+\]
+On the event $\scI_s\ge5\cdot10^{15}$ and $\trLoss+\pilLoss\le10^4$ we have $\Gamma-\pilLoss\ge10^5$.
+The probability that the loss bound fails is at most $182/10^4$.
+
+\prose{Power}
+The following argument also applies to \eqref{eq:capital} with any fixed number $d$ of positions.
+At step $j$ let $g_j$ denote the average of the $d$ conditional gains $g(b)$.
+They are predictable, since each depends only on the fixed laws and the score and weight already determined.
+Summing $g(b)=g^\star-r$ over the positions gives the pathwise identity
+\[
+ \Gamma-\pilLoss=d\sum_{j=1}^R g_j .
+\]
+By concavity,
+\[
+ \E[X_j-X_j^2/2\mid\text{past}]\ge g_j .
+\]
+For $|x|\le1$,
+\[
+                 \frac1{1+x/4}\le1-\tfrac14(x-x^2/2),
+\]
+as is seen by multiplying by $1+x/4$.
+The expected reciprocal factor is therefore at most $1-g_j/4\le e^{-g_j/4}$.
+Thus $\exp(\sum_{i\le j}g_i/4)/W_j$ is a nonnegative supermartingale. In particular,
+\begin{equation}\label{eq:reciprocal}
+ \E\,\frac{\exp((\Gamma-\pilLoss)/(4d))}{W_R}\le1,\qquad
+ \Prb\{W_R<16,\ \Gamma-\pilLoss\ge u\}\le16 e^{-u/(4d)} .
+\end{equation}
+For $d=4$ and $u=10^5$ this and \eqref{eq:loss} prove \eqref{eq:jointfail}.
